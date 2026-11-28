@@ -19,6 +19,7 @@ public class CookieService : ICookieService
                 HttpOnly = true,
                 Secure = true,
                 SameSite = SameSiteMode.Strict,
+                Path = "/",
                 Expires = DateTimeOffset.UtcNow.AddHours(1)
             }
         );

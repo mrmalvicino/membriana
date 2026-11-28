@@ -1,7 +1,11 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Mvc.Authentication;
 using Mvc.Clients;
 using Mvc.Clients.Interfaces;
 using System.Globalization;
+using System.Security.Claims;
+using System.Text;
 
 namespace Mvc;
 
@@ -18,6 +22,8 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+		var jwtSettings = builder.Configuration.GetSection("Jwt");
+		var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
 
         builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
@@ -27,13 +33,43 @@ public class Program
         builder.Services.AddHttpClient<IAuthenticationClient, AuthenticationClient>();
         builder.Services.AddScoped<ICookieService, CookieService>();
 
-        builder.Services.ConfigureApplicationCookie(
-            options =>
-            {
-                options.LoginPath = "/Authentication/Login";
-                options.AccessDeniedPath = "/Authentication/AccessDenied";
-            }
-        );
+		builder.Services
+			.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+			.AddJwtBearer(options =>
+			{
+				options.RequireHttpsMetadata = true;
+				options.SaveToken = true;
+
+				options.TokenValidationParameters = new TokenValidationParameters
+				{
+					ValidateIssuer = true,
+					ValidIssuer = jwtSettings["Issuer"],
+					ValidateAudience = true,
+					ValidAudience = jwtSettings["Audience"],
+					ValidateIssuerSigningKey = true,
+					IssuerSigningKey = new SymmetricSecurityKey(key),
+					ValidateLifetime = true,
+					ClockSkew = TimeSpan.Zero,
+					RoleClaimType = ClaimTypes.Role
+				};
+
+				options.Events = new JwtBearerEvents
+				{
+					OnMessageReceived = context =>
+					{
+						context.Token = context.Request.Cookies["jwt"];
+						return Task.CompletedTask;
+					},
+					OnChallenge = context =>
+					{
+						context.HandleResponse();
+						context.Response.Redirect("/Authentication/Login");
+						return Task.CompletedTask;
+					}
+				};
+			});
+
+		builder.Services.AddAuthorization();
 
         #endregion
 

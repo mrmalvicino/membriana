@@ -3,13 +3,13 @@
 @{
 	ViewData["Title"] = "Mi perfil";
 
-	Layout = Model.LoadFailed
-		? "~/Views/Shared/_Layout.cshtml"
-		: Model.Role == "Member"
-			? "~/Areas/Portal/Views/Shared/_Layout.cshtml"
-			: "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+	var isMember = User.IsInRole("Member");
 
-	var profileArea = Model.Role == "Member" ? "Portal" : "Admin";
+	Layout = isMember
+		? "~/Areas/Portal/Views/Shared/_Layout.cshtml"
+		: "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+	var profileArea = isMember ? "Portal" : "Admin";
 }
 
 <div class="container">

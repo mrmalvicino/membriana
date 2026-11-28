@@ -1,13 +1,12 @@
-using Contracts.Dtos.Authentication;
 using Contracts.Dtos.User;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Mvc.Authentication;
 using Mvc.Clients.Interfaces;
 using Mvc.ViewModels;
 
 namespace Mvc.Controllers;
 
-[JwtAuthorizationFilter]
+[Authorize]
 public class ProfileController : Controller
 {
 	private readonly IUserClient _userClient;
@@ -22,7 +21,6 @@ public class ProfileController : Controller
 	{
 		try
 		{
-			LoggedUserContextDto loggedUserContext = await _userClient.GetLoggedUserContextAsync();
 			UserProfileReadDto profile = await _userClient.GetUserProfileAsync();
 
             var profileViewModel = new ProfileViewModel
@@ -33,7 +31,6 @@ public class ProfileController : Controller
                 BirthDate = profile.BirthDate,
                 Dni = profile.Dni,
                 ProfileImageUrl = profile.ProfileImageUrl,
-                Role = loggedUserContext.MemberId.HasValue ? "Member" : string.Empty,
                 HasAssociatedPerson = profile.HasAssociatedPerson
             };
 
@@ -53,8 +50,6 @@ public class ProfileController : Controller
         try
         {
             var loggedUserContext = await _userClient.GetLoggedUserContextAsync();
-            profileViewModel.Role = loggedUserContext.MemberId.HasValue ? "Member" : string.Empty;
-
             profileViewModel.HasAssociatedPerson =
 				loggedUserContext.MemberId.HasValue || loggedUserContext.EmployeeId.HasValue;
         }

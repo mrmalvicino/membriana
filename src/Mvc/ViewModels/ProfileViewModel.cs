@@ -32,8 +32,6 @@ public class ProfileViewModel
 	[StringLength(2048, ErrorMessage = "La URL de la imagen no puede superar los 2048 caracteres.")]
 	public string? ProfileImageUrl { get; set; }
 
-	public string Role { get; set; } = string.Empty;
-
 	public bool HasAssociatedPerson { get; set; }
 
 	public bool LoadFailed { get; set; }
