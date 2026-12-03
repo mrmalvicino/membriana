@@ -50,43 +50,68 @@ public class Program
         builder.Services.AddHttpClient<IAuthenticationClient, AuthenticationClient>();
         builder.Services.AddScoped<ICookieService, CookieService>();
 
-		builder.Services
-			.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-			.AddJwtBearer(options =>
-			{
-				options.RequireHttpsMetadata = true;
-				options.SaveToken = true;
+        builder.Services
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.RequireHttpsMetadata = true;
+                options.SaveToken = true;
+                options.MapInboundClaims = true;
 
-				options.TokenValidationParameters = new TokenValidationParameters
-				{
-					ValidateIssuer = true,
-					ValidIssuer = jwtSettings["Issuer"],
-					ValidateAudience = true,
-					ValidAudience = jwtSettings["Audience"],
-					ValidateIssuerSigningKey = true,
-					IssuerSigningKey = new SymmetricSecurityKey(key),
-					ValidateLifetime = true,
-					ClockSkew = TimeSpan.Zero,
-					RoleClaimType = ClaimTypes.Role
-				};
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = jwtSettings["Issuer"],
+                    ValidateAudience = true,
+                    ValidAudience = jwtSettings["Audience"],
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero,
+                    RoleClaimType = ClaimTypes.Role
+                };
 
-				options.Events = new JwtBearerEvents
-				{
-					OnMessageReceived = context =>
-					{
-						context.Token = context.Request.Cookies["jwt"];
-						return Task.CompletedTask;
-					},
-					OnChallenge = context =>
-					{
-						context.HandleResponse();
-						context.Response.Redirect("/Authentication/Login");
-						return Task.CompletedTask;
-					}
-				};
-			});
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        context.Token = context.Request.Cookies["jwt"];
 
-		builder.Services.AddAuthorization(AuthorizationPolicies.Configure);
+                        if (string.IsNullOrWhiteSpace(context.Token))
+                        {
+                            context.NoResult();
+                        }
+
+                        return Task.CompletedTask;
+                    },
+                    OnTokenValidated = context =>
+                    {
+                        var cookieService = context.HttpContext.RequestServices.GetRequiredService<ICookieService>();
+
+                        cookieService.SetJwtCookie(
+                            context.Request.Cookies["jwt"]!,
+                            new DateTimeOffset(context.SecurityToken.ValidTo, TimeSpan.Zero));
+
+                        return Task.CompletedTask;
+                    },
+                    OnAuthenticationFailed = context =>
+                    {
+                        context.HttpContext.RequestServices.GetRequiredService<ICookieService>().DeleteJwtCookie();
+                        return Task.CompletedTask;
+                    },
+                    OnChallenge = context =>
+                    {
+                        context.HandleResponse();
+                        context.HttpContext.RequestServices.GetRequiredService<ICookieService>().DeleteJwtCookie();
+                        var returnUrl = context.Request.PathBase + context.Request.Path + context.Request.QueryString;
+                        var loginUrl = context.Request.PathBase + "/Authentication/Login";
+                        context.Response.Redirect(loginUrl + "?returnUrl=" + Uri.EscapeDataString(returnUrl));
+                        return Task.CompletedTask;
+                    }
+                };
+            });
+
+        builder.Services.AddAuthorization(AuthorizationPolicies.Configure);
 
         #endregion
 
