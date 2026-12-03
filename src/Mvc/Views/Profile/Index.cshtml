@@ -3,7 +3,7 @@
 @{
 	ViewData["Title"] = "Mi perfil";
 
-	var isMember = User.IsInRole("Member");
+	var isMember = User.IsInRole(Contracts.Enums.AppRole.Member.ToString());
 
 	Layout = isMember
 		? "~/Areas/Portal/Views/Shared/_Layout.cshtml"

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Mvc.Clients.Interfaces;
 using Mvc.ViewModels;
+using Mvc.Exceptions;
 
 namespace Mvc.ViewComponents;
 
@@ -28,7 +29,7 @@ public class UserMenuViewComponent : ViewComponent
 				}
 			);
 		}
-		catch (Exception)
+		catch (Exception exception) when (exception is not ApiAuthorizationException)
 		{
 			return View(new UserMenuViewModel { LoadFailed = true });
 		}

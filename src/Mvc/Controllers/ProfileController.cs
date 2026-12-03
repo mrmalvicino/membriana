@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mvc.Clients.Interfaces;
 using Mvc.ViewModels;
+using Mvc.Exceptions;
 using Mvc.Authentication;
 
 namespace Mvc.Controllers;
@@ -37,7 +38,7 @@ public class ProfileController : Controller
 
             return View(profileViewModel);
 		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not ApiAuthorizationException)
 		{
 			ModelState.AddModelError(string.Empty, ex.Message);
 			return View(new ProfileViewModel { LoadFailed = true });
@@ -54,7 +55,7 @@ public class ProfileController : Controller
             profileViewModel.HasAssociatedPerson =
 				loggedUserContext.MemberId.HasValue || loggedUserContext.EmployeeId.HasValue;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not ApiAuthorizationException)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
         }
@@ -81,7 +82,7 @@ public class ProfileController : Controller
 			TempData["ProfileSuccess"] = "Tus datos se actualizaron correctamente.";
 			return RedirectToAction(nameof(Index));
 		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not ApiAuthorizationException)
 		{
 			ModelState.AddModelError(string.Empty, ex.Message);
 			return View(nameof(Index), profileViewModel);
