@@ -9,6 +9,7 @@
   - [Setup Instructions](#setup-instructions)
     - [Configuration Parameters: Frontend](#configuration-parameters-frontend)
     - [Configuration Parameters: Backend](#configuration-parameters-backend)
+    - [Shared JWT Configuration](#shared-jwt-configuration)
     - [NuGet Packages](#nuget-packages)
   - [License and Contributions](#license-and-contributions)
 
@@ -41,14 +42,36 @@ The [AuthenticationController](./src/Api/Controllers/AuthenticationController.cs
 ## Security
 
 &nbsp;
-In frontend controllers, [JwtAuthorizationFilter](./src/Mvc/Filters/JwtAuthorizationFilter.cs) ensures that the endpoints requests have a JWT key in their cookies.
+MVC uses JWT Bearer authentication to validate the signature, issuer, audience, and expiration of the JWT stored in the `jwt` cookie before executing protected actions.
+Controllers and views rely exclusively on validated claims through `HttpContext.User` and `User.IsInRole(...)`.
 
 &nbsp;
-Then, the [JwtCookieHandler](./src/Mvc/Services/Handlers/JwtCookieHandler.cs) checks if there's a JWT token stored in the current request's cookies (using IHttpContextAccessor) and, if it exists, adds it to the Authorization header as a Bearer Token before sending the request to the API.
+The [MVC policies](./src/Mvc/Authentication/AuthorizationPolicies.cs) control access to the user interface:
+
+| Policy | Roles | Interface |
+|-|-|-|
+| `AdminOnly` | `Admin` | Employee and user management. |
+| `Backoffice` | `Admin`, `Employee` | Administrative dashboard, members, membership plans, and payments. |
+| `Portal` | `Member` | Member dashboard and the member's own payments. |
+| `AuthenticatedUser` | `Admin`, `Employee`, `Member` | Profile and post-login redirection. |
+
+Login stores the cookie and redirects to a protected action in a new request; only then is the destination selected based on the validated role.
+Members access the Portal, while administrators and employees access the Backoffice.
+Unknown roles receive `403`, and `returnUrl` is accepted only when it is local; the destination route enforces its own policy again.
+Login and logout require POST requests with antiforgery validation.
+
+The cookie uses `HttpOnly`, `Secure`, `SameSite=Strict`, and `Path=/`, so MVC must run over HTTPS.
+Its initial lifetime uses `Jwt:ExpireMinutes`; after token validation, its expiration is adjusted to the validated `exp` value without renewing the JWT.
+Logout and authentication failures delete the cookie using the same path and options.
+
+The [JwtCookieHandler](./src/Mvc/Authentication/JwtCookieHandler.cs) forwards the JWT to the API as a Bearer token only from an authenticated context.
+A missing, invalid, tampered, or expired token causes the cookie to be deleted and redirects the user to login while preserving the local destination.
+A `401` response received by a protected API client also invalidates the MVC session; a `403` preserves the session and displays the access-denied page with HTTP status code `403`.
+Credential errors from the public login endpoint are displayed in the form.
 
 &nbsp;
-In the backend, any endpoint with `[Authorize]` decodes the token, verifies the signature, checks expiration and returns `401 Unauthorized` if any validation fails.
-The backend makes sure that the authorization is done with JWT, as `builder.Services.AddAuthentication().AddJwtBearer()` is injected in [Program.cs](./src/Api/Program.cs) and expects `IdentityModel.Tokens`.
+The API validates the JWT independently and remains the final authority on permissions, roles, tenancy, and data access.
+MVC policies do not replace API policies or filters.
 
 &nbsp;
 Finally, [API Filters](./src/Api/Filters/) are used in the API endpoints to ensure that users can only access data belonging to their organization.
@@ -70,7 +93,12 @@ Create a file named `appsettings.json` in the [Mvc](./src/Mvc/) project director
     }
   },
   "AllowedHosts": "*",
-  "ApiBaseUrl": "API_BASE_URL"
+  "ApiBaseUrl": "API_BASE_URL",
+  "Jwt": {
+    "Issuer": "Membriana.Api",
+    "Audience": "Membriana.Mvc",
+    "ExpireMinutes": 60
+  }
 }
 ```
 
@@ -102,7 +130,6 @@ Create a file named `appsettings.json` in the [Api](./src/Api/) project director
     "EXTERNAL_SERVER_NAME": "Data Source=SERVER_ADDRESS_OR_IP; Initial Catalog=membriana_db; User ID=USERNAME; Password=PASSWORD; Connect Timeout=30; TrustServerCertificate=True;"
   },
   "Jwt": {
-    "Key": "SECRET_KEY",
     "Issuer": "Membriana.Api",
     "Audience": "Membriana.Mvc",
     "ExpireMinutes": 60
@@ -130,13 +157,32 @@ The following table details the parameters which need to be modified:
 | `SERVER_ADDRESS_OR_IP` | `ConnectionStrings` | URL address or IP of the external server. |
 | `USERNAME` | `ConnectionStrings` | Username to access the external server. |
 | `PASSWORD` | `ConnectionStrings` | Password to access the external server. |
-| `SECRET_KEY` | `Jwt` | Random string for signing JWTs. |
 | `MAILING_API_TOKEN` | `Mailtrap` | [Mailtrap](https://mailtrap.io) API Token. |
 | `EMAIL_CONFIRMATION_TEMPLATE_UUID` | `Mailtrap` | Mailtrap template to confirm email addresses. |
 
 > [!TIP]
 &nbsp;
 You can replace `DefaultConnection` in [Program.cs](./src/Mvc/Program.cs) by the choosen `LOCAL_SERVER_NAME` or `EXTERNAL_SERVER_NAME`. But you may also remove the whole default connection line from `appsettings.json` and replace the `LOCAL_SERVER_NAME` or `EXTERNAL_SERVER_NAME` by `DefaultConnection`.
+
+### Shared JWT Configuration
+
+Configure the following settings with identical values in **both processes**, API and MVC:
+
+| Environment variable | Configuration key | Value |
+|-|-|-|
+| `Jwt__Key` | `Jwt:Key` | A private random key of at least 32 bytes for HS256. |
+| `Jwt__Issuer` | `Jwt:Issuer` | `Membriana.Api` or the environment's issuer. |
+| `Jwt__Audience` | `Jwt:Audience` | `Membriana.Mvc` or the environment's audience. |
+| `Jwt__ExpireMinutes` | `Jwt:ExpireMinutes` | A positive lifetime in minutes, such as `60`. |
+
+Supply `Jwt:Key` through environment variables or the deployment's secret provider.
+For development, you can also run `dotnet user-secrets init --project src/Api` and `dotnet user-secrets init --project src/Mvc`, followed by `dotnet user-secrets set "Jwt:Key" "<private key>" --project <project>` for each project.
+Do not store real keys in version-controlled files, examples, scripts, or browser configuration.
+Local `appsettings.json` files are ignored by Git; the templates above intentionally omit the key.
+Both applications reject startup when the key is missing or shorter than 32 bytes, the issuer or audience is empty, or the lifetime is not positive.
+
+MVC also requires `ApiBaseUrl`, supplied through configuration or an environment variable, with the API URL ending in `/`.
+The API requires its SQL connection and the email settings described above.
 
 ### NuGet Packages
 
