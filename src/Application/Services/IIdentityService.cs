@@ -1,5 +1,5 @@
-﻿using Domain.Entities;
-using Domain.Enums;
+﻿using Contracts.Enums;
+using Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
 namespace Application.Services;

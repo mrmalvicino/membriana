@@ -2,8 +2,8 @@ using Application.Repositories;
 using Application.Services;
 using Contracts.Dtos.Authentication;
 using Contracts.Dtos.User;
+using Contracts.Enums;
 using Domain.Entities;
-using Domain.Enums;
 
 namespace Infrastructure.Services;
 

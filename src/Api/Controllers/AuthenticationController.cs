@@ -109,7 +109,7 @@ public class AuthenticationController : ControllerBase
                 return BadRequest(ErrorResponseFactory.Create(errors));
             }
 
-            await _unitOfWork.IdentityService.AddToRole(user, Domain.Enums.AppRole.Admin);
+            await _unitOfWork.IdentityService.AddToRole(user, Contracts.Enums.AppRole.Admin);
 
             // Crear empleado asociado al usuario
             var employee = new Employee

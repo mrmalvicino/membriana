@@ -132,21 +132,21 @@ public class Program
         builder.Services.AddAuthorization(options =>
         {
             options.AddPolicy("Admin", policy =>
-                policy.RequireRole(Domain.Enums.AppRole.Admin.ToString())
+                policy.RequireRole(Contracts.Enums.AppRole.Admin.ToString())
             );
 
             options.AddPolicy("Employee", policy =>
                 policy.RequireRole(
-                    Domain.Enums.AppRole.Admin.ToString(),
-                    Domain.Enums.AppRole.Employee.ToString()
+                    Contracts.Enums.AppRole.Admin.ToString(),
+                    Contracts.Enums.AppRole.Employee.ToString()
                 )
             );
 
             options.AddPolicy("Member", policy =>
                 policy.RequireRole(
-                    Domain.Enums.AppRole.Admin.ToString(),
-                    Domain.Enums.AppRole.Employee.ToString(),
-                    Domain.Enums.AppRole.Member.ToString()
+                    Contracts.Enums.AppRole.Admin.ToString(),
+                    Contracts.Enums.AppRole.Employee.ToString(),
+                    Contracts.Enums.AppRole.Member.ToString()
                 )
             );
         });

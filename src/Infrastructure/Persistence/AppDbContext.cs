@@ -89,21 +89,21 @@ public class AppDbContext : IdentityDbContext<AppUser>
         builder.Entity<IdentityRole>().HasData(
             new IdentityRole
             {
-                Id = ((int)Domain.Enums.AppRole.Admin).ToString(),
-                Name = Domain.Enums.AppRole.Admin.ToString(),
-                NormalizedName = Domain.Enums.AppRole.Admin.ToString().ToUpper()
+                Id = ((int)Contracts.Enums.AppRole.Admin).ToString(),
+                Name = Contracts.Enums.AppRole.Admin.ToString(),
+                NormalizedName = Contracts.Enums.AppRole.Admin.ToString().ToUpper()
             },
             new IdentityRole
             {
-                Id = ((int)Domain.Enums.AppRole.Employee).ToString(),
-                Name = Domain.Enums.AppRole.Employee.ToString(),
-                NormalizedName = Domain.Enums.AppRole.Employee.ToString().ToUpper()
+                Id = ((int)Contracts.Enums.AppRole.Employee).ToString(),
+                Name = Contracts.Enums.AppRole.Employee.ToString(),
+                NormalizedName = Contracts.Enums.AppRole.Employee.ToString().ToUpper()
             },
             new IdentityRole
             {
-                Id = ((int)Domain.Enums.AppRole.Member).ToString(),
-                Name = Domain.Enums.AppRole.Member.ToString(),
-                NormalizedName = Domain.Enums.AppRole.Member.ToString().ToUpper()
+                Id = ((int)Contracts.Enums.AppRole.Member).ToString(),
+                Name = Contracts.Enums.AppRole.Member.ToString(),
+                NormalizedName = Contracts.Enums.AppRole.Member.ToString().ToUpper()
             }
         );
     }

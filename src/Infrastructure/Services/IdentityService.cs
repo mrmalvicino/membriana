@@ -1,6 +1,6 @@
 using Application.Services;
+using Contracts.Enums;
 using Domain.Entities;
-using Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 
 namespace Infrastructure.Services;
@@ -52,7 +52,7 @@ public class IdentityService : IIdentityService
     {
         return await _userManager.CreateAsync(user, password);
     }
-    
+
     /// <summary>
     /// Le asigna un rol a un usuario.
     /// </summary>
