@@ -1,10 +1,10 @@
+using Contracts.Enums;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Mvc.Authentication;
 using Mvc.Clients.Interfaces;
 using Mvc.Exceptions;
 using Mvc.ViewModels;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 
 namespace Mvc.Controllers;
 
@@ -23,14 +23,18 @@ public class AuthenticationController : Controller
     }
 
     [HttpGet]
-    public IActionResult Login()
+    public IActionResult Login(string? returnUrl = null)
     {
+        ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
         return View();
     }
 
     [HttpPost]
-    public async Task<IActionResult> Login(LoginViewModel loginViewModel)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(LoginViewModel loginViewModel, string? returnUrl = null)
     {
+        ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
+
         if (!ModelState.IsValid)
         {
             return View(loginViewModel);
@@ -48,16 +52,10 @@ public class AuthenticationController : Controller
 
             _cookieService.SetJwtCookie(loginResponse.Token);
 
-            var token = new JwtSecurityTokenHandler().ReadJwtToken(loginResponse.Token);
-            
-            var isMember = token.Claims.Any(claim =>
-                claim.Type == ClaimTypes.Role &&
-                string.Equals(claim.Value, "Member", StringComparison.Ordinal)
+            return RedirectToAction(
+                nameof(RedirectAfterLogin),
+                new { returnUrl = ViewData["ReturnUrl"] }
             );
-
-            return isMember
-                ? RedirectToAction("Index", "Dashboard", new { area = "Portal" })
-                : RedirectToAction("Index", "Dashboard", new { area = "Admin" });
         }
         catch (BusinessRuleException ex)
         {
@@ -69,6 +67,28 @@ public class AuthenticationController : Controller
             ModelState.AddModelError("", ex.Message);
             return View(loginViewModel);
         }
+    }
+
+    [HttpGet]
+    [Authorize(Policy = AuthorizationPolicies.AuthenticatedUser)]
+    public IActionResult RedirectAfterLogin(string? returnUrl = null)
+    {
+        if (Url.IsLocalUrl(returnUrl))
+        {
+            return LocalRedirect(returnUrl!);
+        }
+
+        if (User.IsInRole(AppRole.Member.ToString()))
+        {
+            return RedirectToAction("Index", "Dashboard", new { area = "Portal" });
+        }
+
+        if (User.IsInRole(AppRole.Admin.ToString()) || User.IsInRole(AppRole.Employee.ToString()))
+        {
+            return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+        }
+
+        return Forbid();
     }
 
     [HttpPost]
