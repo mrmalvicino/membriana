@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Mvc.Authentication;
 using Mvc.Clients.Interfaces;
 using Mvc.Controllers;
@@ -7,7 +8,7 @@ using Mvc.ViewModels;
 namespace Mvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[JwtAuthorizationFilter]
+[Authorize(Policy = AuthorizationPolicies.Backoffice)]
 public class MembershipPlanController : MvcControllerBase
 {
     private readonly IMembershipPlanClient _membershipPlanClient;

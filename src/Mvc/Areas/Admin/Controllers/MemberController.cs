@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Mvc.Authentication;
 using Mvc.Clients.Interfaces;
@@ -8,7 +9,7 @@ using Mvc.ViewModels;
 namespace Mvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[JwtAuthorizationFilter]
+[Authorize(Policy = AuthorizationPolicies.Backoffice)]
 public class MemberController : MvcControllerBase
 {
     private readonly IMemberClient _memberClient;

@@ -1,5 +1,6 @@
 using Contracts.Enums;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Mvc.Areas.Admin.ViewModels;
 using Mvc.Authentication;
 using Mvc.Clients.Interfaces;
@@ -12,7 +13,7 @@ namespace Mvc.Areas.Admin.Controllers;
 /// Controlador principal para el Dashboard del Back Office (Admin).
 /// </summary>
 [Area("Admin")]
-[JwtAuthorizationFilter]
+[Authorize(Policy = AuthorizationPolicies.Backoffice)]
 public class DashboardController : Controller
 {
     private readonly IPaymentClient _paymentClient;

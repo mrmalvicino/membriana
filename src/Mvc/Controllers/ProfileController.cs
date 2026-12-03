@@ -3,10 +3,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mvc.Clients.Interfaces;
 using Mvc.ViewModels;
+using Mvc.Authentication;
 
 namespace Mvc.Controllers;
 
-[Authorize]
+[Authorize(Policy = AuthorizationPolicies.AuthenticatedUser)]
 public class ProfileController : Controller
 {
 	private readonly IUserClient _userClient;

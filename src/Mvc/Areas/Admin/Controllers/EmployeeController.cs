@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Mvc.Areas.Admin.ViewModels;
 using Mvc.Authentication;
 using Mvc.Clients.Interfaces;
@@ -7,7 +8,7 @@ using Mvc.Controllers;
 namespace Mvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[JwtAuthorizationFilter]
+[Authorize(Policy = AuthorizationPolicies.AdminOnly)]
 public class EmployeeController : MvcControllerBase
 {
     private readonly IEmployeeClient _employeeClient;

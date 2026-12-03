@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Mvc.Areas.Portal.ViewModels;
 using Mvc.Authentication;
 using Mvc.Clients.Interfaces;
@@ -9,7 +10,7 @@ namespace Mvc.Areas.Portal.Controllers;
 /// Controlador principal para el Dashboard del Client Side (Portal).
 /// </summary>
 [Area("Portal")]
-[JwtAuthorizationFilter]
+[Authorize(Policy = AuthorizationPolicies.Portal)]
 public class DashboardController : Controller
 {
     private readonly IPaymentClient _paymentClient;
