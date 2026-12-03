@@ -1,3 +1,4 @@
+using Api.Authentication;
 using Api.Filters;
 using Api.Helpers;
 using Contracts.Dtos.Member;
@@ -40,7 +41,7 @@ public class MembersController : BaseController<
     }
 
     [HttpGet]
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     [ServiceFilter(typeof(TenancyQueryFilter))]
     public override async Task<ActionResult<IEnumerable<MemberReadDto>>> GetAll(
         [FromQuery] int organizationId
@@ -49,7 +50,7 @@ public class MembersController : BaseController<
         return await base.GetAll(organizationId);
     }
 
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     [ServiceFilter(typeof(TenancyRouteFilter<Member, IMemberRepository>))]
     public override async Task<ActionResult<MemberReadDto>> Get(int id)
     {
@@ -57,7 +58,7 @@ public class MembersController : BaseController<
     }
 
     [HttpGet("me")]
-    [Authorize(Policy = "Member")]
+    [Authorize(Policy = AuthorizationPolicies.Member)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -81,7 +82,7 @@ public class MembersController : BaseController<
         return Ok(readDto);
     }
 
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     public override async Task<ActionResult<MemberReadDto>> Create([FromBody] MemberCreateDto createDto)
     {
         int userOrgId = await _userService.GetOrganizationIdAsync();
@@ -109,7 +110,7 @@ public class MembersController : BaseController<
         }
     }
 
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     [ServiceFilter(typeof(TenancyRouteFilter<Member, IMemberRepository>))]
     public override async Task<ActionResult<MemberReadDto>> Update(
         int id,
@@ -144,7 +145,7 @@ public class MembersController : BaseController<
         }
     }
 
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     [ServiceFilter(typeof(TenancyRouteFilter<Member, IMemberRepository>))]
 	public override async Task<IActionResult> Delete(int id)
 	{

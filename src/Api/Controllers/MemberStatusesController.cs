@@ -1,4 +1,5 @@
-﻿using Api.Filters;
+﻿using Api.Authentication;
+using Api.Filters;
 using Application.Services;
 using Contracts.Dtos.MemberStatus;
 using Contracts.Enums;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
 
-[Authorize(Policy = "Employee")]
+[Authorize(Policy = AuthorizationPolicies.Employee)]
 [ApiController]
 [Route("api/[controller]")]
 public class MemberStatusesController : ControllerBase

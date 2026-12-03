@@ -1,4 +1,5 @@
-﻿using Api.Filters;
+﻿using Api.Authentication;
+using Api.Filters;
 using Api.Helpers;
 using Contracts.Dtos.Employee;
 using Application.Repositories;
@@ -11,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Api.Controllers;
 
-[Authorize(Policy = "Admin")]
+[Authorize(Policy = AuthorizationPolicies.Admin)]
 public class EmployeesController : BaseController<
     Employee,
     IEmployeeRepository,

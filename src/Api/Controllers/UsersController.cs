@@ -1,3 +1,4 @@
+using Api.Authentication;
 using Application.Services;
 using Api.Helpers;
 using Contracts.Dtos.Authentication;
@@ -113,7 +114,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Policy = "Admin")]
+    [Authorize(Policy = AuthorizationPolicies.Admin)]
     public async Task<ActionResult<IEnumerable<UserReadDto>>> GetAll()
     {
         var organizationId = await _userService.GetOrganizationIdAsync();
@@ -121,7 +122,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet("eligible-members")]
-    [Authorize(Policy = "Admin")]
+    [Authorize(Policy = AuthorizationPolicies.Admin)]
     public async Task<ActionResult<IEnumerable<UserCandidateDto>>> GetEligibleMembers()
     {
         var organizationId = await _userService.GetOrganizationIdAsync();
@@ -129,7 +130,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet("eligible-employees")]
-    [Authorize(Policy = "Admin")]
+    [Authorize(Policy = AuthorizationPolicies.Admin)]
     public async Task<ActionResult<IEnumerable<UserCandidateDto>>> GetEligibleEmployees()
     {
         var organizationId = await _userService.GetOrganizationIdAsync();
@@ -137,7 +138,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpPost("members/{memberId}")]
-    [Authorize(Policy = "Admin")]
+    [Authorize(Policy = AuthorizationPolicies.Admin)]
     public async Task<ActionResult<RegisterResponseDto>> CreateForMember(int memberId)
     {
         var organizationId = await _userService.GetOrganizationIdAsync();
@@ -161,7 +162,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpPost("employees/{employeeId}")]
-    [Authorize(Policy = "Admin")]
+    [Authorize(Policy = AuthorizationPolicies.Admin)]
     public async Task<ActionResult<RegisterResponseDto>> CreateForEmployee(int employeeId)
     {
         var organizationId = await _userService.GetOrganizationIdAsync();
@@ -185,7 +186,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    [Authorize(Policy = "Admin")]
+    [Authorize(Policy = AuthorizationPolicies.Admin)]
     public async Task<ActionResult<UserReadDto>> GetById(string id)
     {
         var organizationId = await _userService.GetOrganizationIdAsync();
@@ -200,7 +201,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpDelete("{id}")]
-    [Authorize(Policy = "Admin")]
+    [Authorize(Policy = AuthorizationPolicies.Admin)]
     public async Task<IActionResult> Delete(string id)
     {
         var organizationId = await _userService.GetOrganizationIdAsync();

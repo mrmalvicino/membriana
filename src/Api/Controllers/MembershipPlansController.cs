@@ -1,4 +1,5 @@
-﻿using Api.Filters;
+﻿using Api.Authentication;
+using Api.Filters;
 using Contracts.Dtos.MembershipPlan;
 using Application.Repositories;
 using Application.Services;
@@ -9,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
 
-[Authorize(Policy = "Employee")]
+[Authorize(Policy = AuthorizationPolicies.Employee)]
 public class MembershipPlansController : BaseController<
     MembershipPlan,
     IMembershipPlanRepository,

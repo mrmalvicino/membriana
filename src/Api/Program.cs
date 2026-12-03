@@ -1,3 +1,4 @@
+using Api.Authentication;
 using Api.Filters;
 using Domain.Entities;
 using Infrastructure.Dtos.Settings;
@@ -146,27 +147,7 @@ public class Program
 
         #region Authorization - Policies
 
-        builder.Services.AddAuthorization(options =>
-        {
-            options.AddPolicy("Admin", policy =>
-                policy.RequireRole(Contracts.Enums.AppRole.Admin.ToString())
-            );
-
-            options.AddPolicy("Employee", policy =>
-                policy.RequireRole(
-                    Contracts.Enums.AppRole.Admin.ToString(),
-                    Contracts.Enums.AppRole.Employee.ToString()
-                )
-            );
-
-            options.AddPolicy("Member", policy =>
-                policy.RequireRole(
-                    Contracts.Enums.AppRole.Admin.ToString(),
-                    Contracts.Enums.AppRole.Employee.ToString(),
-                    Contracts.Enums.AppRole.Member.ToString()
-                )
-            );
-        });
+        builder.Services.AddAuthorization(AuthorizationPolicies.Configure);
 
         #endregion
 

@@ -1,3 +1,4 @@
+using Api.Authentication;
 using Api.Filters;
 using Application.Repositories;
 using Application.Services;
@@ -39,7 +40,7 @@ public class PaymentsController : BaseController<
     /// Endpoint que obtiene todos los pagos de una organización específica.
     /// </summary>
     [HttpGet]
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     [ServiceFilter(typeof(TenancyQueryFilter))]
     public override async Task<ActionResult<IEnumerable<PaymentReadDto>>> GetAll(
         [FromQuery] int organizationId
@@ -51,7 +52,7 @@ public class PaymentsController : BaseController<
     /// <summary>
     /// Endpoint que obtiene un pago por su ID.
     /// </summary>
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     [ServiceFilter(typeof(TenancyRouteFilter<Payment, IPaymentRepository>))]
     public override async Task<ActionResult<PaymentReadDto>> Get(int id)
     {
@@ -63,7 +64,7 @@ public class PaymentsController : BaseController<
     /// </summary>
     [HttpGet("/api/members/{memberId:int}/payments")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     [TypeFilter(typeof(TenancyRouteFilter<Member, IMemberRepository>), Arguments = new object[] {"memberId"})]
     public async Task<ActionResult<IEnumerable<PaymentReadDto>>> GetAllByMemberId(int memberId)
     {
@@ -77,7 +78,7 @@ public class PaymentsController : BaseController<
     /// </summary>
     [HttpGet("/api/members/me/payments")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [Authorize(Policy = "Member")]
+    [Authorize(Policy = AuthorizationPolicies.Member)]
     public async Task<ActionResult<IEnumerable<PaymentReadDto>>> GetAllForLoggedUser()
     {
         var loggedUserContext = await _userService.GetLoggedUserContextAsync();
@@ -98,7 +99,7 @@ public class PaymentsController : BaseController<
     [HttpGet("/api/members/me/payments/{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [Authorize(Policy = "Member")]
+    [Authorize(Policy = AuthorizationPolicies.Member)]
     public async Task<ActionResult<PaymentReadDto>> GetForLoggedUser(int id)
     {
         var loggedUserContext = await _userService.GetLoggedUserContextAsync();
@@ -123,7 +124,7 @@ public class PaymentsController : BaseController<
     /// Endpoint que crea un nuevo pago.
     /// </summary>
     [HttpPost]
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     public override async Task<ActionResult<PaymentReadDto>> Create(
         [FromBody] PaymentCreateDto createDto
     )
@@ -134,7 +135,7 @@ public class PaymentsController : BaseController<
     /// <summary>
     /// Endpoint que modifica un pago existente.
     /// </summary>
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     [ServiceFilter(typeof(TenancyRouteFilter<Payment, IPaymentRepository>))]
     public override async Task<ActionResult<PaymentReadDto>> Update(
         int id,
@@ -147,7 +148,7 @@ public class PaymentsController : BaseController<
     /// <summary>
     /// Endpoint que elimina un pago.
     /// </summary>
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     [ServiceFilter(typeof(TenancyRouteFilter<Payment, IPaymentRepository>))]
     public override async Task<IActionResult> Delete(int id)
     {
@@ -159,7 +160,7 @@ public class PaymentsController : BaseController<
     /// </summary>
     [HttpGet("get-monthly-income")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [Authorize(Policy = "Employee")]
+    [Authorize(Policy = AuthorizationPolicies.Employee)]
     [ServiceFilter(typeof(TenancyQueryFilter))]
     public async Task<ActionResult<MonthlyIncomeResponseDto>> GetMonthlyIncome(
         [FromQuery] int organizationId,

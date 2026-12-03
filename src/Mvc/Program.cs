@@ -86,7 +86,7 @@ public class Program
 				};
 			});
 
-		builder.Services.AddAuthorization();
+		builder.Services.AddAuthorization(AuthorizationPolicies.Configure);
 
         #endregion
 
