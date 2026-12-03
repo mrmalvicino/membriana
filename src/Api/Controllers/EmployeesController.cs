@@ -21,21 +21,21 @@ public class EmployeesController : BaseController<
     EmployeeUpdateDto
 >
 {
-	private readonly IEmployeeRepository _repository;
-	private readonly IImageService _imageService;
+    private readonly IEmployeeRepository _repository;
+    private readonly IImageService _imageService;
 
-	/// <summary>
+    /// <summary>
     /// Constructor principal.
     /// </summary>
-	public EmployeesController(
-		IEmployeeRepository repository,
-		IImageService imageService,
-		IUserService userService,
-		IMapper mapper
-	) : base(repository, userService, mapper)
-	{
-		_repository = repository;
-		_imageService = imageService;
+    public EmployeesController(
+        IEmployeeRepository repository,
+        IImageService imageService,
+        IUserService userService,
+        IMapper mapper
+    ) : base(repository, userService, mapper)
+    {
+        _repository = repository;
+        _imageService = imageService;
     }
 
     [ServiceFilter(typeof(TenancyRouteFilter<Employee, IEmployeeRepository>))]
@@ -45,53 +45,53 @@ public class EmployeesController : BaseController<
     }
 
     [ServiceFilter(typeof(TenancyRouteFilter<Employee, IEmployeeRepository>))]
-	public override async Task<ActionResult<EmployeeReadDto>> Update(
-		int id,
-		[FromBody] EmployeeUpdateDto updateDto
-	)
-	{
-		if (id != updateDto.Id)
-		{
-			return BadRequest(
-				ErrorResponseFactory.Create("El ID de la ruta no coincide con el ID del recurso.")
-			);
-		}
+    public override async Task<ActionResult<EmployeeReadDto>> Update(
+        int id,
+        [FromBody] EmployeeUpdateDto updateDto
+    )
+    {
+        if (id != updateDto.Id)
+        {
+            return BadRequest(
+                ErrorResponseFactory.Create("El ID de la ruta no coincide con el ID del recurso.")
+            );
+        }
 
-		var entity = await _repository.GetByIdAsync(id);
+        var entity = await _repository.GetByIdAsync(id);
 
-		if (entity == null)
-		{
-			return NotFound(ErrorResponseFactory.Create("El recurso no existe."));
-		}
+        if (entity == null)
+        {
+            return NotFound(ErrorResponseFactory.Create("El recurso no existe."));
+        }
 
-		_mapper.Map(updateDto, entity);
-		_imageService.ApplyProfileImage(entity, updateDto.ProfileImageUrl);
+        _mapper.Map(updateDto, entity);
+        _imageService.ApplyProfileImage(entity, updateDto.ProfileImageUrl);
 
-		try
-		{
-			var updated = await _repository.UpdateAsync(entity);
-			var readDto = _mapper.Map<EmployeeReadDto>(updated);
-			return Ok(readDto);
-		}
-		catch (DbUpdateException ex) when (
-			DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)
-		)
-		{
-			return Conflict(ErrorResponseFactory.Create(message));
-		}
-	}
+        try
+        {
+            var updated = await _repository.UpdateAsync(entity);
+            var readDto = _mapper.Map<EmployeeReadDto>(updated);
+            return Ok(readDto);
+        }
+        catch (DbUpdateException ex) when (
+            DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)
+        )
+        {
+            return Conflict(ErrorResponseFactory.Create(message));
+        }
+    }
 
     [ServiceFilter(typeof(TenancyRouteFilter<Employee, IEmployeeRepository>))]
-	public override async Task<IActionResult> Delete(int id)
-	{
-		var entity = await _repository.GetByIdAsync(id);
+    public override async Task<IActionResult> Delete(int id)
+    {
+        var entity = await _repository.GetByIdAsync(id);
 
-		if (entity == null)
-		{
-			return NotFound(ErrorResponseFactory.Create("El recurso no existe."));
-		}
+        if (entity == null)
+        {
+            return NotFound(ErrorResponseFactory.Create("El recurso no existe."));
+        }
 
-		_imageService.RemoveProfileImage(entity);
-		return await base.Delete(id);
-	}
+        _imageService.RemoveProfileImage(entity);
+        return await base.Delete(id);
+    }
 }

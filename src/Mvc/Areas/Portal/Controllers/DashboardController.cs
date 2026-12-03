@@ -51,10 +51,10 @@ public class DashboardController : Controller
             return NotFound();
         }
 
-		var dashboard = new DashboardViewModel
-		{
-			MemberFullName = loggedMember.Name,
-			ProfileImageUrl = loggedMember.ProfileImage?.Url,
+        var dashboard = new DashboardViewModel
+        {
+            MemberFullName = loggedMember.Name,
+            ProfileImageUrl = loggedMember.ProfileImage?.Url,
 
             OrganizationName = loggedUserContext.OrganizationName,
             MembershipPlanName = loggedMember.MembershipPlan?.Name ?? string.Empty,

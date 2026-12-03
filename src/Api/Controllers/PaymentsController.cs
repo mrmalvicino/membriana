@@ -65,7 +65,7 @@ public class PaymentsController : BaseController<
     [HttpGet("/api/members/{memberId:int}/payments")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [Authorize(Policy = AuthorizationPolicies.Employee)]
-    [TypeFilter(typeof(TenancyRouteFilter<Member, IMemberRepository>), Arguments = new object[] {"memberId"})]
+    [TypeFilter(typeof(TenancyRouteFilter<Member, IMemberRepository>), Arguments = new object[] { "memberId" })]
     public async Task<ActionResult<IEnumerable<PaymentReadDto>>> GetAllByMemberId(int memberId)
     {
         var payments = await _paymentService.GetAllByMemberIdAsync(memberId);

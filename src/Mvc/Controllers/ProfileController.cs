@@ -3,27 +3,27 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mvc.Clients.Interfaces;
 using Mvc.ViewModels;
-using Mvc.Exceptions;
 using Mvc.Authentication;
+using Mvc.Exceptions;
 
 namespace Mvc.Controllers;
 
 [Authorize(Policy = AuthorizationPolicies.AuthenticatedUser)]
 public class ProfileController : Controller
 {
-	private readonly IUserClient _userClient;
+    private readonly IUserClient _userClient;
 
-	public ProfileController(IUserClient userClient)
-	{
-		_userClient = userClient;
-	}
+    public ProfileController(IUserClient userClient)
+    {
+        _userClient = userClient;
+    }
 
-	[HttpGet]
-	public async Task<IActionResult> Index()
-	{
-		try
-		{
-			UserProfileReadDto profile = await _userClient.GetUserProfileAsync();
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        try
+        {
+            UserProfileReadDto profile = await _userClient.GetUserProfileAsync();
 
             var profileViewModel = new ProfileViewModel
             {
@@ -37,55 +37,55 @@ public class ProfileController : Controller
             };
 
             return View(profileViewModel);
-		}
-		catch (Exception ex) when (ex is not ApiAuthorizationException)
-		{
-			ModelState.AddModelError(string.Empty, ex.Message);
-			return View(new ProfileViewModel { LoadFailed = true });
-		}
-	}
+        }
+        catch (Exception ex) when (ex is not ApiAuthorizationException)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(new ProfileViewModel { LoadFailed = true });
+        }
+    }
 
-	[HttpPost]
-	[ValidateAntiForgeryToken]
-	public async Task<IActionResult> Edit(ProfileViewModel profileViewModel)
-	{
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(ProfileViewModel profileViewModel)
+    {
         try
         {
             var loggedUserContext = await _userClient.GetLoggedUserContextAsync();
             profileViewModel.HasAssociatedPerson =
-				loggedUserContext.MemberId.HasValue || loggedUserContext.EmployeeId.HasValue;
+                loggedUserContext.MemberId.HasValue || loggedUserContext.EmployeeId.HasValue;
         }
         catch (Exception ex) when (ex is not ApiAuthorizationException)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
         }
 
-		if (!ModelState.IsValid)
-		{
-			return View(nameof(Index), profileViewModel);
-		}
+        if (!ModelState.IsValid)
+        {
+            return View(nameof(Index), profileViewModel);
+        }
 
-		try
-		{
-			await _userClient.UpdateUserProfileAsync(
-				new UserProfileUpdateDto
-				{
-					Name = profileViewModel.Name,
-					UserEmail = profileViewModel.UserEmail,
-					Phone = profileViewModel.Phone,
-					BirthDate = profileViewModel.BirthDate,
-					Dni = profileViewModel.Dni,
-					ProfileImageUrl = profileViewModel.ProfileImageUrl
-				}
-			);
+        try
+        {
+            await _userClient.UpdateUserProfileAsync(
+                new UserProfileUpdateDto
+                {
+                    Name = profileViewModel.Name,
+                    UserEmail = profileViewModel.UserEmail,
+                    Phone = profileViewModel.Phone,
+                    BirthDate = profileViewModel.BirthDate,
+                    Dni = profileViewModel.Dni,
+                    ProfileImageUrl = profileViewModel.ProfileImageUrl
+                }
+            );
 
-			TempData["ProfileSuccess"] = "Tus datos se actualizaron correctamente.";
-			return RedirectToAction(nameof(Index));
-		}
-		catch (Exception ex) when (ex is not ApiAuthorizationException)
-		{
-			ModelState.AddModelError(string.Empty, ex.Message);
-			return View(nameof(Index), profileViewModel);
-		}
-	}
+            TempData["ProfileSuccess"] = "Tus datos se actualizaron correctamente.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (Exception ex) when (ex is not ApiAuthorizationException)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(nameof(Index), profileViewModel);
+        }
+    }
 }
