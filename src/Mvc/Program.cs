@@ -167,6 +167,7 @@ public class Program
         app.UseRouting();
         app.UseSession();
         app.UseAuthentication();
+        app.UseMiddleware<ApiAuthorizationMiddleware>();
         app.UseAuthorization();
 
         app.MapAreaControllerRoute(

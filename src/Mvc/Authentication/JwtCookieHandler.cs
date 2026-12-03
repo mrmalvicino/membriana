@@ -1,4 +1,6 @@
 ﻿using System.Net.Http.Headers;
+using System.Net;
+using Mvc.Exceptions;
 
 namespace Mvc.Authentication;
 
@@ -11,18 +13,34 @@ public class JwtCookieHandler : DelegatingHandler
         _httpContextAccessor = httpContextAccessor;
     }
 
-    protected override Task<HttpResponseMessage> SendAsync(
+    protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken
     )
     {
-        var token = _httpContextAccessor.HttpContext?.Request.Cookies["jwt"];
+        var context = _httpContextAccessor.HttpContext;
+
+        if (context?.User.Identity?.IsAuthenticated != true)
+        {
+            throw new ApiAuthorizationException(HttpStatusCode.Unauthorized);
+        }
+
+        var token = context.Request.Cookies["jwt"];
 
         if (!string.IsNullOrWhiteSpace(token))
         {
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
-        return base.SendAsync(request, cancellationToken);
+        var response = await base.SendAsync(request, cancellationToken);
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden)
+        {
+            var statusCode = response.StatusCode;
+            response.Dispose();
+            throw new ApiAuthorizationException(statusCode);
+        }
+
+        return response;
     }
 }
