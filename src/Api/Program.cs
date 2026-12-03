@@ -34,7 +34,24 @@ public class Program
         }
 
         var jwtSettings = builder.Configuration.GetSection("Jwt");
-        var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
+        var signingKey = jwtSettings["Key"];
+
+        if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingKey) < 32)
+        {
+            throw new InvalidOperationException("Configure Jwt:Key con una clave de al menos 32 bytes mediante un proveedor de secretos.");
+        }
+
+        if (string.IsNullOrWhiteSpace(jwtSettings["Issuer"]) || string.IsNullOrWhiteSpace(jwtSettings["Audience"]))
+        {
+            throw new InvalidOperationException("Configure Jwt:Issuer y Jwt:Audience con los mismos valores que MVC.");
+        }
+
+        if (jwtSettings.GetValue<int>("ExpireMinutes") <= 0)
+        {
+            throw new InvalidOperationException("Jwt:ExpireMinutes debe ser mayor que cero.");
+        }
+
+        var key = Encoding.UTF8.GetBytes(signingKey);
 
         #endregion
 
