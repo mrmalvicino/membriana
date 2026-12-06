@@ -55,17 +55,16 @@ public abstract class BaseRepository<T> : IBaseRepository<T> where T : class, II
     }
 
     /// <summary>
-    /// Crea una entidad perteneciente a una organización.
+    /// Prepara el alta de una entidad sin persistirla ni recargarla.
     /// </summary>
     public async Task<T> AddAsync(T entity)
     {
         await _dbSet.AddAsync(entity);
-        await _dbContext.SaveChangesAsync();
-        return await GetByIdAsync(entity.Id) ?? entity;
+        return entity;
     }
 
     /// <summary>
-    /// Modifica una entidad perteneciente a una organización.
+    /// Prepara la modificación de una entidad sin persistirla.
     /// </summary>
     public async Task<T> UpdateAsync(T entity)
     {
@@ -87,20 +86,19 @@ public abstract class BaseRepository<T> : IBaseRepository<T> where T : class, II
             incomingReferenceable.ReferenceCode = existingReferenceable.ReferenceCode;
         }
 
-		if (!ReferenceEquals(existingEntity, entity))
-		{
-			_dbContext.Entry(existingEntity).CurrentValues.SetValues(entity);
-		}
+        if (!ReferenceEquals(existingEntity, entity))
+        {
+            _dbContext.Entry(existingEntity).CurrentValues.SetValues(entity);
+        }
 
-		_dbContext.Entry(existingEntity).State = EntityState.Modified;
-		_dbContext.ChangeTracker.DetectChanges();
+        _dbContext.Entry(existingEntity).State = EntityState.Modified;
+        _dbContext.ChangeTracker.DetectChanges();
 
-		await _dbContext.SaveChangesAsync();
-        return await GetByIdAsync(entity.Id) ?? entity;
+        return existingEntity;
     }
 
     /// <summary>
-    /// Elimina una entidad perteneciente a una organización.
+    /// Prepara la eliminación de una entidad sin persistirla.
     /// </summary>
     public async Task<bool> DeleteAsync(int id)
     {
@@ -110,9 +108,8 @@ public abstract class BaseRepository<T> : IBaseRepository<T> where T : class, II
         {
             return false;
         }
-        
+
         _dbSet.Remove(entity);
-        await _dbContext.SaveChangesAsync();
         return true;
     }
 
