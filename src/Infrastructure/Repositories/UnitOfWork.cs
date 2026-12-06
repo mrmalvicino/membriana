@@ -44,17 +44,56 @@ public class UnitOfWork : IUnitOfWork
 
     public async Task BeginTransactionAsync()
     {
+        if (_transaction != null)
+        {
+            throw new InvalidOperationException("Ya existe una transacción activa.");
+        }
+
         _transaction = await _dbContext.Database.BeginTransactionAsync();
+    }
+
+    public Task<int> SaveChangesAsync()
+    {
+        return _dbContext.SaveChangesAsync();
     }
 
     public async Task CommitAsync()
     {
-        await _dbContext.SaveChangesAsync();
+        if (_transaction == null)
+        {
+            throw new InvalidOperationException("No existe una transacción activa.");
+        }
+
+        if (_dbContext.ChangeTracker.HasChanges())
+        {
+            throw new InvalidOperationException("Hay cambios pendientes de persistir.");
+        }
+
         await _transaction.CommitAsync();
+        var transaction = _transaction;
+        _transaction = null;
+        await transaction.DisposeAsync();
     }
 
     public async Task RollbackAsync()
     {
-        await _transaction.RollbackAsync();
+        try
+        {
+            if (_transaction != null)
+            {
+                await _transaction.RollbackAsync();
+            }
+        }
+        finally
+        {
+            _dbContext.ChangeTracker.Clear();
+
+            if (_transaction != null)
+            {
+                var transaction = _transaction;
+                _transaction = null;
+                await transaction.DisposeAsync();
+            }
+        }
     }
 }
