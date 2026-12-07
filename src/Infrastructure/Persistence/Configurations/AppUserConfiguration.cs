@@ -23,6 +23,7 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         builder.HasOne(u => u.Employee)
                .WithOne(e => e.User)
                .HasForeignKey<Employee>(e => e.UserId)
+               .IsRequired(false)
                .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(u => u.Member)

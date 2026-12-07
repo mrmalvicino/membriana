@@ -17,7 +17,7 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
                .IsRequired();
 
         builder.Property(e => e.UserId)
-               .IsRequired()
+               .IsRequired(false)
                .HasMaxLength(450);
 
         builder.HasOne(e => e.Organization)
@@ -26,9 +26,8 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
                .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(e => e.OrganizationId);
-        builder.HasIndex(e => e.UserId);
-
-        builder.HasIndex(e => new { e.OrganizationId, e.UserId })
-               .IsUnique();
+        builder.HasIndex(e => e.UserId)
+               .IsUnique()
+               .HasFilter("[UserId] IS NOT NULL");
     }
 }
