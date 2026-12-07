@@ -29,11 +29,12 @@ public class MembersController : BaseController<
     /// </summary>
 	public MembersController(
         IMemberRepository repository,
+        IUnitOfWork unitOfWork,
         IImageService imageService,
         IMemberService memberService,
         IUserService userService,
         IMapper mapper
-    ) : base(repository, userService, mapper)
+    ) : base(repository, unitOfWork, userService, mapper)
     {
         _repository = repository;
         _imageService = imageService;
@@ -129,12 +130,13 @@ public class MembersController : BaseController<
             return NotFound(ErrorResponseFactory.Create("El recurso no existe."));
         }
 
+        var previousStatus = entity.MemberStatus;
         _mapper.Map(updateDto, entity);
         _imageService.ApplyProfileImage(entity, updateDto.ProfileImageUrl);
 
         try
         {
-            var updated = await _memberService.UpdateAsync(entity);
+            var updated = await _memberService.UpdateAsync(entity, previousStatus);
             var readDto = _mapper.Map<MemberReadDto>(updated);
 
             return Ok(readDto);

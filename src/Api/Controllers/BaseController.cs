@@ -119,7 +119,7 @@ public abstract class BaseController
             DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)
         )
         {
-            await _unitOfWork.RollbackAsync();
+            _unitOfWork.DiscardChanges();
             return Conflict(ErrorResponseFactory.Create(message));
         }
     }
@@ -165,7 +165,7 @@ public abstract class BaseController
             DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)
         )
         {
-            await _unitOfWork.RollbackAsync();
+            _unitOfWork.DiscardChanges();
             return Conflict(ErrorResponseFactory.Create(message));
         }
     }
@@ -195,7 +195,7 @@ public abstract class BaseController
         }
         catch (DbUpdateException)
         {
-            await _unitOfWork.RollbackAsync();
+            _unitOfWork.DiscardChanges();
             return Conflict(ErrorResponseFactory.Create("El recurso está en uso y no puede ser eliminado."));
         }
     }

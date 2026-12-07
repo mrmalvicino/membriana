@@ -240,8 +240,6 @@ public class UserService : IUserService
             );
         }
 
-        await _unitOfWork.BeginTransactionAsync();
-
         try
         {
             person.Name = profileUpdateDto.Name.Trim();
@@ -268,60 +266,60 @@ public class UserService : IUserService
                 await _unitOfWork.MemberRepository.UpdateAsync(member);
             }
 
-            await _unitOfWork.CommitAsync();
+            await _unitOfWork.SaveChangesAsync();
 
-			return MapProfile(appUser, person);
+            return MapProfile(appUser, person);
         }
         catch
         {
-            await _unitOfWork.RollbackAsync();
+            _unitOfWork.DiscardChanges();
             throw;
         }
     }
 
-	private static Person? GetAssociatedPerson(AppUser appUser)
-	{
-		if (appUser.Employee != null && appUser.Member != null)
-		{
-			throw new InvalidOperationException(
-				"El usuario tiene más de una persona asociada."
-			);
-		}
+    private static Person? GetAssociatedPerson(AppUser appUser)
+    {
+        if (appUser.Employee != null && appUser.Member != null)
+        {
+            throw new InvalidOperationException(
+                "El usuario tiene más de una persona asociada."
+            );
+        }
 
-		if (appUser.Employee != null)
-		{
-			if (appUser.Employee.OrganizationId != appUser.OrganizationId)
-			{
-				throw new KeyNotFoundException("No se encontró el perfil del usuario.");
-			}
+        if (appUser.Employee != null)
+        {
+            if (appUser.Employee.OrganizationId != appUser.OrganizationId)
+            {
+                throw new KeyNotFoundException("No se encontró el perfil del usuario.");
+            }
 
-			return appUser.Employee;
-		}
+            return appUser.Employee;
+        }
 
-		if (appUser.Member != null)
-		{
-			if (appUser.Member.OrganizationId != appUser.OrganizationId)
-			{
-				throw new KeyNotFoundException("No se encontró el perfil del usuario.");
-			}
+        if (appUser.Member != null)
+        {
+            if (appUser.Member.OrganizationId != appUser.OrganizationId)
+            {
+                throw new KeyNotFoundException("No se encontró el perfil del usuario.");
+            }
 
-			return appUser.Member;
-		}
+            return appUser.Member;
+        }
 
-		return null;
-	}
+        return null;
+    }
 
-	private static UserProfileReadDto MapProfile(AppUser appUser, Person? person)
-	{
-		return new UserProfileReadDto
-		{
-			Name = person?.Name,
-			Email = person?.Email ?? appUser.Email ?? string.Empty,
-			Phone = person?.Phone,
-			Dni = person?.Dni,
-			BirthDate = person?.BirthDate,
-			ProfileImageUrl = person?.ProfileImage?.Url,
-			HasAssociatedPerson = person != null
-		};
-	}
+    private static UserProfileReadDto MapProfile(AppUser appUser, Person? person)
+    {
+        return new UserProfileReadDto
+        {
+            Name = person?.Name,
+            Email = person?.Email ?? appUser.Email ?? string.Empty,
+            Phone = person?.Phone,
+            Dni = person?.Dni,
+            BirthDate = person?.BirthDate,
+            ProfileImageUrl = person?.ProfileImage?.Url,
+            HasAssociatedPerson = person != null
+        };
+    }
 }

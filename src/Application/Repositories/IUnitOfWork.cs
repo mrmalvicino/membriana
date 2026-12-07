@@ -10,8 +10,9 @@ public interface IUnitOfWork
     IMemberRepository MemberRepository { get; }
     IMemberStatusEventRepository MemberStatusEventRepository { get; }
     IOrganizationRepository OrganizationRepository { get; }
-    Task BeginTransactionAsync();
     Task<int> SaveChangesAsync();
+    void DiscardChanges();
+    Task BeginTransactionAsync();
     Task CommitAsync();
     Task RollbackAsync();
 }

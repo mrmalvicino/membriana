@@ -42,6 +42,16 @@ public class UnitOfWork : IUnitOfWork
     public IMemberStatusEventRepository MemberStatusEventRepository => _memberStatusEventRepository;
     public IOrganizationRepository OrganizationRepository => _organizationRepository;
 
+    public Task<int> SaveChangesAsync()
+    {
+        return _dbContext.SaveChangesAsync();
+    }
+
+    public void DiscardChanges()
+    {
+        _dbContext.ChangeTracker.Clear();
+    }
+
     public async Task BeginTransactionAsync()
     {
         if (_transaction != null)
@@ -50,11 +60,6 @@ public class UnitOfWork : IUnitOfWork
         }
 
         _transaction = await _dbContext.Database.BeginTransactionAsync();
-    }
-
-    public Task<int> SaveChangesAsync()
-    {
-        return _dbContext.SaveChangesAsync();
     }
 
     public async Task CommitAsync()
@@ -86,8 +91,6 @@ public class UnitOfWork : IUnitOfWork
         }
         finally
         {
-            _dbContext.ChangeTracker.Clear();
-
             if (_transaction != null)
             {
                 var transaction = _transaction;

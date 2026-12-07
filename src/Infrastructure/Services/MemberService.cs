@@ -1,6 +1,7 @@
 using Application.Repositories;
 using Application.Services;
 using Domain.Entities;
+using Contracts.Enums;
 
 namespace Infrastructure.Services;
 
@@ -25,8 +26,6 @@ public class MemberService : IMemberService
     {
         var loggedUser = await _userService.GetLoggedUserAsync();
 
-        await _unitOfWork.BeginTransactionAsync();
-
         try
         {
             var createdMember = await _unitOfWork.MemberRepository.AddAsync(member);
@@ -43,7 +42,7 @@ public class MemberService : IMemberService
             var createdMemberStatusEvent = await _unitOfWork.MemberStatusEventRepository.AddAsync(
                 new MemberStatusEvent
                 {
-                    MemberId = createdMember.Id,
+                    Member = createdMember,
                     OrganizationId = createdMember.OrganizationId,
                     PreviousStatus = null,
                     NewStatus = createdMember.MemberStatus,
@@ -52,7 +51,8 @@ public class MemberService : IMemberService
                 }
             );
 
-            await _unitOfWork.CommitAsync();
+            await _unitOfWork.SaveChangesAsync();
+            createdMember = await _unitOfWork.MemberRepository.GetByIdAsync(createdMember.Id) ?? createdMember;
 
             _businessLogger.LogMemberStatusEventCreated(
                 createdMemberStatusEvent,
@@ -65,12 +65,12 @@ public class MemberService : IMemberService
         }
         catch
         {
-            await _unitOfWork.RollbackAsync();
+            _unitOfWork.DiscardChanges();
             throw;
         }
     }
 
-    public async Task<Member> UpdateAsync(Member member)
+    public async Task<Member> UpdateAsync(Member member, MemberStatus previousStatus)
     {
         var loggedUser = await _userService.GetLoggedUserAsync();
         var currentMember = await _unitOfWork.MemberRepository.GetByIdAsync(member.Id);
@@ -79,10 +79,6 @@ public class MemberService : IMemberService
         {
             throw new KeyNotFoundException("Socio no encontrado.");
         }
-
-        var previousStatus = currentMember.MemberStatus;
-
-        await _unitOfWork.BeginTransactionAsync();
 
         try
         {
@@ -109,7 +105,7 @@ public class MemberService : IMemberService
                 }
             );
 
-            await _unitOfWork.CommitAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             _businessLogger.LogMemberStatusEventCreated(
                 createdMemberStatusEvent,
@@ -118,11 +114,11 @@ public class MemberService : IMemberService
                 organizationReferenceCode
             );
 
-            return updatedMember;
+            return await _unitOfWork.MemberRepository.GetByIdAsync(updatedMember.Id) ?? updatedMember;
         }
         catch
         {
-            await _unitOfWork.RollbackAsync();
+            _unitOfWork.DiscardChanges();
             throw;
         }
     }

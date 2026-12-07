@@ -29,10 +29,11 @@ public class EmployeesController : BaseController<
     /// </summary>
     public EmployeesController(
         IEmployeeRepository repository,
+        IUnitOfWork unitOfWork,
         IImageService imageService,
         IUserService userService,
         IMapper mapper
-    ) : base(repository, userService, mapper)
+    ) : base(repository, unitOfWork, userService, mapper)
     {
         _repository = repository;
         _imageService = imageService;
@@ -70,6 +71,7 @@ public class EmployeesController : BaseController<
         try
         {
             var updated = await _repository.UpdateAsync(entity);
+            await _unitOfWork.SaveChangesAsync();
             var readDto = _mapper.Map<EmployeeReadDto>(updated);
             return Ok(readDto);
         }
@@ -77,6 +79,7 @@ public class EmployeesController : BaseController<
             DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)
         )
         {
+            _unitOfWork.DiscardChanges();
             return Conflict(ErrorResponseFactory.Create(message));
         }
     }

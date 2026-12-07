@@ -56,6 +56,7 @@ public class AuthenticationController : ControllerBase
             );
         }
 
+        await _unitOfWork.SaveChangesAsync();
         var token = await _userService.GenerateTokenAsync(user);
 
         return Ok(
@@ -74,8 +75,6 @@ public class AuthenticationController : ControllerBase
         {
             return Conflict(ErrorResponseFactory.Create("Mail de usuario en uso."));
         }
-
-        await _unitOfWork.BeginTransactionAsync();
 
         try
         {
@@ -97,33 +96,40 @@ public class AuthenticationController : ControllerBase
                 Email = dto.UserEmail,
                 NormalizedEmail = dto.UserEmail,
                 EmailConfirmed = false,
-                OrganizationId = organization.Id,
+                Organization = organization,
             };
 
             var result = await _unitOfWork.IdentityService.CreateUser(user, dto.Password);
 
             if (!result.Succeeded)
             {
-                await _unitOfWork.RollbackAsync();
+                _unitOfWork.DiscardChanges();
                 var errors = result.Errors.Select(e => e.Description).ToArray();
                 return BadRequest(ErrorResponseFactory.Create(errors));
             }
 
-            await _unitOfWork.IdentityService.AddToRole(user, Contracts.Enums.AppRole.Admin);
+            var roleResult = await _unitOfWork.IdentityService.AddToRole(user, Contracts.Enums.AppRole.Admin);
+
+            if (!roleResult.Succeeded)
+            {
+                _unitOfWork.DiscardChanges();
+                return BadRequest(ErrorResponseFactory.Create(roleResult.Errors.Select(e => e.Description).ToArray()));
+            }
 
             // Crear empleado asociado al usuario
             var employee = new Employee
             {
                 Name = dto.UserName,
                 Email = dto.UserEmail,
-                OrganizationId = organization.Id,
-                UserId = user.Id,
+                Organization = organization,
+                User = user,
             };
 
             await _unitOfWork.EmployeeRepository.AddAsync(employee);
 
-            // Confirmar transacción y enviar mail de confirmación
-            await _unitOfWork.CommitAsync();
+            // Persiste el registro completo antes de enviar el correo de confirmación.
+
+            await _unitOfWork.SaveChangesAsync();
 
             _businessLogger.LogUserRegistered(user, employee, organization.ReferenceCode);
 
@@ -141,12 +147,12 @@ public class AuthenticationController : ControllerBase
             DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)
         )
         {
-            await _unitOfWork.RollbackAsync();
+            _unitOfWork.DiscardChanges();
             return Conflict(ErrorResponseFactory.Create(message));
         }
         catch (Exception)
         {
-            await _unitOfWork.RollbackAsync();
+            _unitOfWork.DiscardChanges();
 
             return StatusCode(
                 StatusCodes.Status500InternalServerError,
@@ -252,6 +258,7 @@ public class AuthenticationController : ControllerBase
             return BadRequest(ErrorResponseFactory.Create("Organización no encontrada."));
         }
 
+        await _unitOfWork.SaveChangesAsync();
         _businessLogger.LogEmailConfirmed(user, organizationReferenceCode);
 
         return Ok(

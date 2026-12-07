@@ -150,8 +150,6 @@ public class UserManagementService : IUserManagementService
             throw new InvalidOperationException("No podés eliminar tu propio usuario.");
         }
 
-        await _unitOfWork.BeginTransactionAsync();
-
         try
         {
             if (user.Employee != null)
@@ -173,11 +171,11 @@ public class UserManagementService : IUserManagementService
                 );
             }
 
-            await _unitOfWork.CommitAsync();
+            await _unitOfWork.SaveChangesAsync();
         }
         catch
         {
-            await _unitOfWork.RollbackAsync();
+            _unitOfWork.DiscardChanges();
             throw;
         }
     }
@@ -221,8 +219,6 @@ public class UserManagementService : IUserManagementService
             OrganizationId = organizationId,
         };
 
-        await _unitOfWork.BeginTransactionAsync();
-
         try
         {
             var result = await _unitOfWork.IdentityService.CreateUser(user, GenerateTemporaryPassword());
@@ -245,11 +241,11 @@ public class UserManagementService : IUserManagementService
 
             onLinked(user.Id);
 
-            await _unitOfWork.CommitAsync();
+            await _unitOfWork.SaveChangesAsync();
         }
         catch
         {
-            await _unitOfWork.RollbackAsync();
+            _unitOfWork.DiscardChanges();
             throw;
         }
 
