@@ -7,6 +7,18 @@ internal static class DbUpdateExceptionHelper
 {
     public static bool TryCreateConflictMessage(DbUpdateException exception, out string message)
     {
+        if (exception is DbUpdateConcurrencyException)
+        {
+            message = "El recurso fue modificado o eliminado por otra operación.";
+            return true;
+        }
+
+        if (exception.InnerException is SqlException sqlException && sqlException.Number == 547)
+        {
+            message = "La operación no puede completarse porque existen recursos relacionados o referencias inválidas.";
+            return true;
+        }
+
         if (!IsUniqueConstraintViolation(exception, out var sqlMessage))
         {
             message = string.Empty;
