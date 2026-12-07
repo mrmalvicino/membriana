@@ -111,6 +111,7 @@ public class Program
         builder.Services
             .AddIdentity<AppUser, IdentityRole>()
             .AddEntityFrameworkStores<AppDbContext>()
+            .AddUserStore<DeferredUserStore>()
             .AddDefaultTokenProviders();
 
         #endregion

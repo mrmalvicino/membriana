@@ -86,7 +86,7 @@ public class IdentityService : IIdentityService
     }
 
     /// <summary>
-    /// Valida el Token y persiste EmailConfirmed = true.
+    /// Valida el token y asigna EmailConfirmed = true.
     /// </summary>
     public async Task<IdentityResult> ConfirmEmail(AppUser user, string token)
     {
