@@ -28,10 +28,11 @@ public class PaymentsController : BaseController<
     /// </summary>
     public PaymentsController(
         IPaymentRepository repository,
+        IUnitOfWork unitOfWork,
         IPaymentService paymentService,
         IUserService userService,
         IMapper mapper
-    ) : base(repository, userService, mapper)
+    ) : base(repository, unitOfWork, userService, mapper)
     {
         _paymentService = paymentService;
     }

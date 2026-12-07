@@ -21,9 +21,10 @@ public class MembershipPlansController : BaseController<
 {
     public MembershipPlansController(
         IMembershipPlanRepository repository,
+        IUnitOfWork unitOfWork,
         IUserService userService,
         IMapper mapper
-    ) : base(repository, userService, mapper)
+    ) : base(repository, unitOfWork, userService, mapper)
     {
 
     }

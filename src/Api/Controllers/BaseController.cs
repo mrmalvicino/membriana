@@ -28,17 +28,20 @@ public abstract class BaseController
     private readonly TIRepository _repository;
     protected readonly IUserService _userService;
     protected readonly IMapper _mapper;
+    protected readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
     /// Constructor principal.
     /// </summary>
     public BaseController(
         TIRepository repository,
+        IUnitOfWork unitOfWork,
         IUserService userService,
         IMapper mapper
     )
     {
         _repository = repository;
+        _unitOfWork = unitOfWork;
         _userService = userService;
         _mapper = mapper;
     }
@@ -107,6 +110,8 @@ public abstract class BaseController
         try
         {
             var created = await _repository.AddAsync(entity);
+            await _unitOfWork.SaveChangesAsync();
+            created = await _repository.GetByIdAsync(created.Id) ?? created;
             var readDto = _mapper.Map<TReadDto>(created);
             return CreatedAtAction(nameof(Get), new { id = readDto.Id }, readDto);
         }
@@ -114,6 +119,7 @@ public abstract class BaseController
             DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)
         )
         {
+            await _unitOfWork.RollbackAsync();
             return Conflict(ErrorResponseFactory.Create(message));
         }
     }
@@ -150,6 +156,8 @@ public abstract class BaseController
         try
         {
             var updated = await _repository.UpdateAsync(entity);
+            await _unitOfWork.SaveChangesAsync();
+            updated = await _repository.GetByIdAsync(updated.Id) ?? updated;
             var readDto = _mapper.Map<TReadDto>(updated);
             return Ok(readDto);
         }
@@ -157,6 +165,7 @@ public abstract class BaseController
             DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)
         )
         {
+            await _unitOfWork.RollbackAsync();
             return Conflict(ErrorResponseFactory.Create(message));
         }
     }
@@ -181,10 +190,12 @@ public abstract class BaseController
                 return NotFound(ErrorResponseFactory.Create("El recurso no existe."));
             }
 
+            await _unitOfWork.SaveChangesAsync();
             return NoContent();
         }
         catch (DbUpdateException)
         {
+            await _unitOfWork.RollbackAsync();
             return Conflict(ErrorResponseFactory.Create("El recurso está en uso y no puede ser eliminado."));
         }
     }
