@@ -4,6 +4,9 @@ using Contracts.Dtos.Authentication;
 using Contracts.Dtos.User;
 using Contracts.Enums;
 using Domain.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using System.Security.Cryptography;
 
 namespace Infrastructure.Services;
 
@@ -11,14 +14,17 @@ public class UserManagementService : IUserManagementService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccountService _accountService;
+    private readonly PasswordOptions _passwordOptions;
 
     public UserManagementService(
         IUnitOfWork unitOfWork,
-        IAccountService accountService
+        IAccountService accountService,
+        IOptions<IdentityOptions> identityOptions
     )
     {
         _unitOfWork = unitOfWork;
         _accountService = accountService;
+        _passwordOptions = identityOptions.Value.Password;
     }
 
     public async Task<List<UserReadDto>> GetAllAsync(int organizationId)
@@ -132,7 +138,8 @@ public class UserManagementService : IUserManagementService
             organizationId: organizationId,
             role: AppRole.Employee,
             onLinked: userId => employee.UserId = userId,
-            successMessage: "Se creó el usuario para el empleado y se envió el correo de confirmación."
+            successMessage:
+                "Se creó el usuario para el empleado y se envió el correo de confirmación."
         );
     }
 
@@ -192,7 +199,8 @@ public class UserManagementService : IUserManagementService
             EmailConfirmed = user.EmailConfirmed,
             Role = roles.FirstOrDefault() ?? string.Empty,
             LinkedPersonName = user.Employee?.Name ?? user.Member?.Name,
-            LinkedPersonType = user.Employee != null ? "Empleado" : user.Member != null ? "Socio" : null
+            LinkedPersonType =
+                user.Employee != null ? "Empleado" : user.Member != null ? "Socio" : null
         };
     }
 
@@ -219,9 +227,11 @@ public class UserManagementService : IUserManagementService
             OrganizationId = organizationId,
         };
 
+        var temporaryPassword = GenerateTemporaryPassword();
+
         try
         {
-            var result = await _unitOfWork.IdentityService.CreateUser(user, GenerateTemporaryPassword());
+            var result = await _unitOfWork.IdentityService.CreateUser(user, temporaryPassword);
 
             if (!result.Succeeded)
             {
@@ -249,7 +259,18 @@ public class UserManagementService : IUserManagementService
             throw;
         }
 
-        await _accountService.SendConfirmationAsync(user);
+        try
+        {
+            await _accountService.SendUserWelcomeAsync(user, temporaryPassword);
+        }
+        catch (Exception ex)
+        {
+            throw new ApplicationException(
+                "Se creó el usuario, pero no se pudo enviar el correo "
+                    + "con las credenciales y el enlace de confirmación.",
+                ex
+            );
+        }
 
         return new RegisterResponseDto
         {
@@ -258,10 +279,51 @@ public class UserManagementService : IUserManagementService
         };
     }
 
-    private static string GenerateTemporaryPassword()
+    private string GenerateTemporaryPassword()
     {
-        return "Password123-";
-        // TODO: Enviar por mail
-        return $"Tmp!{Guid.NewGuid():N}aA1";
+        const string lowercase = "abcdefghijklmnopqrstuvwxyz";
+        const string uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const string digits = "0123456789";
+        const string symbols = "!@#$%^&*()-_=+[]{};:,.<>/?\\|`~'\"";
+        const string alphabet = lowercase + uppercase + digits + symbols;
+
+        if (_passwordOptions.RequiredUniqueChars > alphabet.Length)
+        {
+            throw new ApplicationException(
+                "La política de caracteres únicos de Identity "
+                    + "no permite generar una contraseña temporal."
+            );
+        }
+
+        var characters = new List<char>();
+
+        foreach (var characterSet in new[] { lowercase, uppercase, digits, symbols })
+        {
+            characters.Add(characterSet[RandomNumberGenerator.GetInt32(characterSet.Length)]);
+        }
+
+        while (characters.Distinct().Count() < _passwordOptions.RequiredUniqueChars)
+        {
+            var availableCharacters = alphabet.Except(characters).ToArray();
+            characters.Add(
+                availableCharacters[RandomNumberGenerator.GetInt32(availableCharacters.Length)]
+            );
+        }
+
+        var length = Math.Max(16, _passwordOptions.RequiredLength);
+
+        while (characters.Count < length)
+        {
+            characters.Add(alphabet[RandomNumberGenerator.GetInt32(alphabet.Length)]);
+        }
+
+        for (var index = characters.Count - 1; index > 0; index--)
+        {
+            var otherIndex = RandomNumberGenerator.GetInt32(index + 1);
+            (characters[index], characters[otherIndex]) =
+                (characters[otherIndex], characters[index]);
+        }
+
+        return new string(characters.ToArray());
     }
 }

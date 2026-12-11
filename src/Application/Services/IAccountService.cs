@@ -8,7 +8,18 @@ namespace Application.Services;
 public interface IAccountService
 {
     /// <summary>
-    /// Envía un correo de confirmación de cuenta al usuario especificado.
+    /// Reenvía el enlace de confirmación de cuenta sin incluir credenciales.
     /// </summary>
     Task SendConfirmationAsync(AppUser user);
+
+    /// <summary>
+    /// Envía la bienvenida y el enlace de confirmación al administrador de una nueva organización.
+    /// </summary>
+    Task SendOrganizationWelcomeAsync(AppUser user);
+
+    /// <summary>
+    /// Envía la bienvenida, las credenciales y el enlace de confirmación a un usuario
+    /// creado desde el backoffice.
+    /// </summary>
+    Task SendUserWelcomeAsync(AppUser user, string temporaryPassword);
 }
