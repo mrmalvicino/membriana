@@ -54,6 +54,22 @@ public class IdentityService : IIdentityService
     }
 
     /// <summary>
+    /// Actualiza el email, deja pendiente su confirmación e invalida los enlaces anteriores.
+    /// </summary>
+    public async Task<IdentityResult> SetEmail(AppUser user, string email)
+    {
+        return await _userManager.SetEmailAsync(user, email);
+    }
+
+    /// <summary>
+    /// Actualiza el nombre de usuario mediante las validaciones y normalización de Identity.
+    /// </summary>
+    public async Task<IdentityResult> SetUserName(AppUser user, string userName)
+    {
+        return await _userManager.SetUserNameAsync(user, userName);
+    }
+
+    /// <summary>
     /// Le asigna un rol a un usuario.
     /// </summary>
     public async Task<IdentityResult> AddToRole(AppUser user, AppRole role)
