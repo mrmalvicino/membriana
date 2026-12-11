@@ -11,7 +11,7 @@ public class EmailRequest<T>
     public List<Recipient> To { get; set; } = null!;
 
     [JsonPropertyName("template_uuid")]
-    public string TemplateUUId { get; set; } = null!;
+    public string TemplateUuid { get; set; } = null!;
 
     [JsonPropertyName("template_variables")]
     public T? TemplateVariables { get; set; }

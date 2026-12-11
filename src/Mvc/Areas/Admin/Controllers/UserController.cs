@@ -38,8 +38,8 @@ public class UserController : MvcControllerBase
     {
         try
         {
-            TempData["UserInviteIsSuccess"] = true;
             TempData["UserInviteMessage"] = await _userClient.CreateUserForMemberAsync(id);
+            TempData["UserInviteIsSuccess"] = true;
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex) when (TrySetInviteError(ex))
@@ -61,8 +61,8 @@ public class UserController : MvcControllerBase
     {
         try
         {
-            TempData["UserInviteIsSuccess"] = true;
             TempData["UserInviteMessage"] = await _userClient.CreateUserForEmployeeAsync(id);
+            TempData["UserInviteIsSuccess"] = true;
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex) when (TrySetInviteError(ex))

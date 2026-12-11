@@ -133,7 +133,7 @@ public class AuthenticationController : ControllerBase
 
             _businessLogger.LogUserRegistered(user, employee, organization.ReferenceCode);
 
-            await _accountService.SendConfirmationAsync(user);
+            await _accountService.SendOrganizationWelcomeAsync(user);
 
             return Ok(
                 new RegisterResponseDto

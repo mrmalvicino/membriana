@@ -5,11 +5,12 @@
   - [Database](#database)
     - [Organizations and members](#organizations-and-members)
     - [Organizations and users](#organizations-and-users)
-  - [Security](#security)
   - [Persistence and Unit of Work](#persistence-and-unit-of-work)
+  - [Security](#security)
   - [Setup Instructions](#setup-instructions)
     - [Configuration Parameters: Frontend](#configuration-parameters-frontend)
     - [Configuration Parameters: Backend](#configuration-parameters-backend)
+    - [Email Templates](#email-templates)
     - [Shared JWT Configuration](#shared-jwt-configuration)
     - [NuGet Packages](#nuget-packages)
   - [License and Contributions](#license-and-contributions)
@@ -173,7 +174,9 @@ Create a file named `appsettings.json` in the [Api](./src/Api/) project director
   "Mailtrap": {
     "ApiUrl": "https://send.api.mailtrap.io/api/send",
     "ApiToken": "MAILING_API_TOKEN",
-    "EmailConfirmationTemplateUuid": "EMAIL_CONFIRMATION_TEMPLATE_UUID"
+    "EmailConfirmationTemplateUuid": "EMAIL_CONFIRMATION_TEMPLATE_UUID",
+    "WelcomeOrganizationTemplateUuid": "WELCOME_ORGANIZATION_TEMPLATE_UUID",
+    "WelcomeUserTemplateUuid": "WELCOME_USER_TEMPLATE_UUID"
   },
   "Membriana": {
     "HostingUrl": "https://membriana.somee.com",
@@ -194,11 +197,29 @@ The following table details the parameters which need to be modified:
 | `USERNAME` | `ConnectionStrings` | Username to access the external server. |
 | `PASSWORD` | `ConnectionStrings` | Password to access the external server. |
 | `MAILING_API_TOKEN` | `Mailtrap` | [Mailtrap](https://mailtrap.io) API Token. |
-| `EMAIL_CONFIRMATION_TEMPLATE_UUID` | `Mailtrap` | Mailtrap template to confirm email addresses. |
+| `EMAIL_CONFIRMATION_TEMPLATE_UUID` | `Mailtrap` | Mailtrap template to resend email confirmation links without credentials. |
+| `WELCOME_ORGANIZATION_TEMPLATE_UUID` | `Mailtrap` | Mailtrap welcome and email confirmation template for organization registration. |
+| `WELCOME_USER_TEMPLATE_UUID` | `Mailtrap` | Mailtrap welcome template with temporary credentials and email confirmation for users created from the backoffice. |
 
 > [!TIP]
 &nbsp;
 You can replace `DefaultConnection` in [Program.cs](./src/Mvc/Program.cs) by the choosen `LOCAL_SERVER_NAME` or `EXTERNAL_SERVER_NAME`. But you may also remove the whole default connection line from `appsettings.json` and replace the `LOCAL_SERVER_NAME` or `EXTERNAL_SERVER_NAME` by `DefaultConnection`.
+
+### Email Templates
+
+Configure three separate Mailtrap templates in the API:
+
+| Configuration key | Purpose | Template variables |
+|-|-|-|
+| `Mailtrap:EmailConfirmationTemplateUuid` | Confirmation link resends for any unconfirmed account, without credentials. | `hosting_url`, `confirmation_link`, `organization_name` |
+| `Mailtrap:WelcomeOrganizationTemplateUuid` | Welcome and email confirmation for a new organization's administrator. | `hosting_url`, `confirmation_link`, `organization_name`, `product_name` |
+| `Mailtrap:WelcomeUserTemplateUuid` | Welcome, credentials, and email confirmation for a member or employee created from the backoffice. | `hosting_url`, `confirmation_link`, `organization_name`, `temporary_password` |
+
+Include `{{confirmation_link}}` in each template and `{{temporary_password}}` in both the HTML and plain-text versions of the user welcome template.
+The password is required only for user welcome emails; the other templates do not receive that variable.
+Confirmation resends use their own template and never recover or resend the original password.
+The temporary password is generated once per account creation and is not stored in plain text or included in API responses.
+If email delivery fails after the account has been saved, the backoffice reports the partial result; deleting and recreating that user generates new credentials and retries delivery.
 
 ### Shared JWT Configuration
 
