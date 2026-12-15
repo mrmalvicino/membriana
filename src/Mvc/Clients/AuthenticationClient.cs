@@ -8,101 +8,109 @@ namespace Mvc.Clients;
 
 public class AuthenticationClient : IAuthenticationClient
 {
-    private readonly string _apiBaseUrl;
-    private readonly HttpClient _httpClient;
-    private readonly IMapper _mapper;
+	private readonly string _apiBaseUrl;
+	private readonly HttpClient _httpClient;
+	private readonly IMapper _mapper;
 
-    public AuthenticationClient(
-        IConfiguration configuration,
-        HttpClient httpClient,
-        IMapper mapper
-    )
-    {
-        _apiBaseUrl = configuration.GetValue<string>("ApiBaseUrl");
-        _httpClient = httpClient;
-        _mapper = mapper;
-    }
+	public AuthenticationClient(
+		IConfiguration configuration,
+		HttpClient httpClient,
+		IMapper mapper
+	)
+	{
+		_apiBaseUrl = configuration.GetValue<string>("ApiBaseUrl");
+		_httpClient = httpClient;
+		_mapper = mapper;
+	}
 
-    public async Task<LoginResponseDto?> LoginAsync(LoginViewModel loginViewModel)
-    {
-        var loginRequestDto = _mapper.Map<LoginRequestDto>(loginViewModel);
+	public async Task<LoginResponseDto?> LoginAsync(LoginViewModel loginViewModel)
+	{
+		LoginRequestDto loginRequestDto = _mapper.Map<LoginRequestDto>(loginViewModel);
 
-        var url = $"{_apiBaseUrl}api/authentication/login";
-        var response = await _httpClient.PostAsJsonAsync(url, loginRequestDto);
+		string url = $"{_apiBaseUrl}api/authentication/login";
+		HttpResponseMessage response = await _httpClient.PostAsJsonAsync(url, loginRequestDto);
 
-        await ApiErrorResponseHandler.EnsureSuccessAsync(response, "Credenciales inválidas.");
+		await ApiErrorResponseHandler.EnsureSuccessAsync(response, "Credenciales inválidas.");
 
-        return await ReadRequiredAsync<LoginResponseDto>(
-            response,
-            "La API devolvió una respuesta vacía al iniciar sesión."
-        );
-    }
+		return await ReadRequiredAsync<LoginResponseDto>(
+			response,
+			"La API devolvió una respuesta vacía al iniciar sesión."
+		);
+	}
 
-    public async Task<RegisterResponseDto?> RegisterAsync(RegisterViewModel registerViewModel)
-    {
-        var registerRequestDto = _mapper.Map<RegisterRequestDto>(registerViewModel);
+	public async Task<RegisterResponseDto?> RegisterAsync(RegisterViewModel registerViewModel)
+	{
+		RegisterRequestDto registerRequestDto = _mapper.Map<RegisterRequestDto>(registerViewModel);
 
-        var url = $"{_apiBaseUrl}api/authentication/register";
-        var response = await _httpClient.PostAsJsonAsync(url, registerRequestDto);
+		string url = $"{_apiBaseUrl}api/authentication/register";
+		HttpResponseMessage response = await _httpClient.PostAsJsonAsync(url, registerRequestDto);
 
-        await ApiErrorResponseHandler.EnsureSuccessAsync(response, "Datos inválidos.");
+		await ApiErrorResponseHandler.EnsureSuccessAsync(response, "Datos inválidos.");
 
-        return await ReadRequiredAsync<RegisterResponseDto>(
-            response,
-            "La API devolvió una respuesta vacía al registrar la cuenta."
-        );
-    }
+		return await ReadRequiredAsync<RegisterResponseDto>(
+			response,
+			"La API devolvió una respuesta vacía al registrar la cuenta."
+		);
+	}
 
-    public async Task<ResendConfirmationResponseDto?> ResendConfirmationAsync(
-        ResendConfirmationViewModel resendConfirmationViewModel
-    )
-    {
-        var resendConfirmationRequestDto = _mapper.Map<ResendConfirmationRequestDto>(resendConfirmationViewModel);
+	public async Task<ResendConfirmationResponseDto?> ResendConfirmationAsync(
+		ResendConfirmationViewModel resendConfirmationViewModel
+	)
+	{
+		ResendConfirmationRequestDto resendConfirmationRequestDto =
+			_mapper.Map<ResendConfirmationRequestDto>(
+			resendConfirmationViewModel);
 
-        var url = $"{_apiBaseUrl}api/authentication/resend-confirmation";
-        var response = await _httpClient.PostAsJsonAsync(url, resendConfirmationRequestDto);
+		string url = $"{_apiBaseUrl}api/authentication/resend-confirmation";
 
-        await ApiErrorResponseHandler.EnsureSuccessAsync(
-            response,
-            "No pudimos reenviar el correo. Intenta nuevamente."
-        );
+		HttpResponseMessage response = await _httpClient.PostAsJsonAsync(
+			url, resendConfirmationRequestDto);
 
-        return await ReadRequiredAsync<ResendConfirmationResponseDto>(
-            response,
-            "La API devolvió una respuesta vacía al reenviar la confirmación."
-        );
-    }
+		await ApiErrorResponseHandler.EnsureSuccessAsync(
+			response,
+			"No pudimos reenviar el correo. Intenta nuevamente."
+		);
 
-    public async Task<ConfirmEmailResponseDto> ConfirmEmailAsync(
-        ConfirmEmailViewModel confirmEmailViewModel
-    )
-    {
-        var confirmEmailRequestDto = _mapper.Map<ConfirmEmailRequestDto>(confirmEmailViewModel);
+		return await ReadRequiredAsync<ResendConfirmationResponseDto>(
+			response,
+			"La API devolvió una respuesta vacía al reenviar la confirmación."
+		);
+	}
 
-        var url = $"{_apiBaseUrl}api/authentication/confirm-email";
-        var response = await _httpClient.PostAsJsonAsync(url, confirmEmailRequestDto);
+	public async Task<ConfirmEmailResponseDto> ConfirmEmailAsync(
+		ConfirmEmailViewModel confirmEmailViewModel
+	)
+	{
+		ConfirmEmailRequestDto confirmEmailRequestDto = _mapper.Map<ConfirmEmailRequestDto>(
+			confirmEmailViewModel);
 
-        await ApiErrorResponseHandler.EnsureSuccessAsync(response, "No se pudo confirmar el email.");
+		string url = $"{_apiBaseUrl}api/authentication/confirm-email";
 
-        return await ReadRequiredAsync<ConfirmEmailResponseDto>(
-            response,
-            "La API devolvió una respuesta vacía al confirmar el email."
-        );
-    }
+		HttpResponseMessage response = await _httpClient.PostAsJsonAsync(
+			url, confirmEmailRequestDto);
 
-    private static async Task<T> ReadRequiredAsync<T>(
-        HttpResponseMessage response,
-        string emptyResponseMessage
-    ) where T : class
-    {
-        var dto = await response.Content.ReadFromJsonAsync<T>();
+		await ApiErrorResponseHandler.EnsureSuccessAsync(
+			response, "No se pudo confirmar el email.");
 
-        if (dto == null)
-        {
-            throw new InvalidOperationException(emptyResponseMessage);
-        }
+		return await ReadRequiredAsync<ConfirmEmailResponseDto>(
+			response,
+			"La API devolvió una respuesta vacía al confirmar el email."
+		);
+	}
 
-        return dto;
-    }
+	private static async Task<T> ReadRequiredAsync<T>(
+		HttpResponseMessage response,
+		string emptyResponseMessage
+	) where T : class
+	{
+		T? dto = await response.Content.ReadFromJsonAsync<T>();
+
+		if (dto == null)
+		{
+			throw new InvalidOperationException(emptyResponseMessage);
+		}
+
+		return dto;
+	}
 
 }

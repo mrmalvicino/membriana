@@ -6,16 +6,16 @@ namespace Application.Profiles;
 
 public class EmployeeProfile : PersonProfile
 {
-    public EmployeeProfile()
-    {
-        CreateMap<EmployeeCreateDto, Employee>()
-            .IncludeBase<PersonCreateDto, Person>();
+	public EmployeeProfile()
+	{
+		CreateMap<EmployeeCreateDto, Employee>()
+			.IncludeBase<PersonCreateDto, Person>();
 
-        CreateMap<Employee, EmployeeReadDto>()
-            .IncludeBase<Person, PersonReadDto>();
+		CreateMap<Employee, EmployeeReadDto>()
+			.IncludeBase<Person, PersonReadDto>();
 
 		CreateMap<EmployeeUpdateDto, Employee>()
 			.IncludeBase<PersonUpdateDto, Person>()
 			.ForMember(dest => dest.OrganizationId, opt => opt.Ignore());
-    }
+	}
 }

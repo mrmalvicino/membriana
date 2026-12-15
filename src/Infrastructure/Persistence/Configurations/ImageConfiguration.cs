@@ -6,14 +6,14 @@ namespace Infrastructure.Persistence.Configurations;
 
 public class ImageConfiguration : IEntityTypeConfiguration<Image>
 {
-    public void Configure(EntityTypeBuilder<Image> builder)
-    {
-        builder.ToTable("Images");
+	public void Configure(EntityTypeBuilder<Image> builder)
+	{
+		builder.ToTable("Images");
 
-        builder.HasKey(i => i.Id);
+		builder.HasKey(i => i.Id);
 
-        builder.Property(i => i.Url)
-               .IsRequired()
-               .HasMaxLength(2048);
-    }
+		builder.Property(i => i.Url)
+			   .IsRequired()
+			   .HasMaxLength(2048);
+	}
 }

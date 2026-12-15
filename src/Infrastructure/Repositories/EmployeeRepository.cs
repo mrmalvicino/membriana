@@ -7,15 +7,15 @@ namespace Infrastructure.Repositories;
 
 public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
 {
-    public EmployeeRepository(AppDbContext dbContext) : base(dbContext)
-    {
+	public EmployeeRepository(AppDbContext dbContext) : base(dbContext)
+	{
 
-    }
+	}
 
-    protected override IQueryable<Employee> IncludeRelations(IQueryable<Employee> query)
-    {
-        return query
-            .Include(m => m.User)
-            .Include(m => m.ProfileImage);
-    }
+	protected override IQueryable<Employee> IncludeRelations(IQueryable<Employee> query)
+	{
+		return query
+			.Include(m => m.User)
+			.Include(m => m.ProfileImage);
+	}
 }

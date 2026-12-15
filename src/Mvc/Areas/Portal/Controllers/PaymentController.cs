@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Mvc.Authentication;
 using Mvc.Clients.Interfaces;
 using Mvc.Controllers;
+using Mvc.ViewModels;
 
 namespace Mvc.Areas.Portal.Controllers;
 
@@ -10,30 +11,30 @@ namespace Mvc.Areas.Portal.Controllers;
 [Authorize(Policy = AuthorizationPolicies.Portal)]
 public class PaymentController : MvcControllerBase
 {
-    private readonly IPaymentClient _paymentClient;
+	private readonly IPaymentClient _paymentClient;
 
-    public PaymentController(IPaymentClient paymentClient)
-    {
-        _paymentClient = paymentClient;
-    }
+	public PaymentController(IPaymentClient paymentClient)
+	{
+		_paymentClient = paymentClient;
+	}
 
-    [HttpGet]
-    public async Task<IActionResult> Index()
-    {
-        var payments = await _paymentClient.GetAllForLoggedUser();
-        return View(payments);
-    }
+	[HttpGet]
+	public async Task<IActionResult> Index()
+	{
+		List<PaymentViewModel> payments = await _paymentClient.GetAllForLoggedUser();
+		return View(payments);
+	}
 
-    [HttpGet]
-    public async Task<IActionResult> Details(int id)
-    {
-        var payment = await _paymentClient.GetByIdForLoggedUserAsync(id);
+	[HttpGet]
+	public async Task<IActionResult> Details(int id)
+	{
+		PaymentViewModel? payment = await _paymentClient.GetByIdForLoggedUserAsync(id);
 
-        if (payment == null)
-        {
-            return NotFound();
-        }
+		if (payment == null)
+		{
+			return NotFound();
+		}
 
-        return View(payment);
-    }
+		return View(payment);
+	}
 }

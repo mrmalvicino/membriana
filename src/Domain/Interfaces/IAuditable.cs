@@ -7,7 +7,16 @@ namespace Domain.Interfaces;
 /// </summary>
 public interface IAuditable
 {
-    DateTime ChangedAtDateTime { get; set; }
-    AppUser ChangedByUser { get; set; }
-    string? Details { get; set; }
+	DateTime ChangedAtDateTime
+	{
+		get; set;
+	}
+	AppUser ChangedByUser
+	{
+		get; set;
+	}
+	string? Details
+	{
+		get; set;
+	}
 }

@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    @await Html.PartialAsync("_Head")
+  @await Html.PartialAsync("_Head")
 </head>
 <body>
-    @await Html.PartialAsync("_PublicNavbar")
+  @await Html.PartialAsync("_PublicNavbar")
 
-    <main role="main" class="pb-3">
-        <div class="container">
-            @RenderBody()
-        </div>
-    </main>
+  <main role="main" class="pb-3">
+    <div class="container">
+      @RenderBody()
+    </div>
+  </main>
 
-    @await Html.PartialAsync("_Footer")
+  @await Html.PartialAsync("_Footer")
 
-    @await Html.PartialAsync("_Scripts")
-    @await RenderSectionAsync("Scripts", required: false)
+  @await Html.PartialAsync("_Scripts")
+  @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

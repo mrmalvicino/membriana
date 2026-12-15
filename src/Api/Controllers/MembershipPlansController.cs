@@ -12,41 +12,41 @@ namespace Api.Controllers;
 
 [Authorize(Policy = AuthorizationPolicies.Employee)]
 public class MembershipPlansController : BaseController<
-    MembershipPlan,
-    IMembershipPlanRepository,
-    MembershipPlanReadDto,
-    MembershipPlanCreateDto,
-    MembershipPlanUpdateDto
+	MembershipPlan,
+	IMembershipPlanRepository,
+	MembershipPlanReadDto,
+	MembershipPlanCreateDto,
+	MembershipPlanUpdateDto
 >
 {
-    public MembershipPlansController(
-        IMembershipPlanRepository repository,
-        IUnitOfWork unitOfWork,
-        IUserService userService,
-        IMapper mapper
-    ) : base(repository, unitOfWork, userService, mapper)
-    {
+	public MembershipPlansController(
+		IMembershipPlanRepository repository,
+		IUnitOfWork unitOfWork,
+		IUserService userService,
+		IMapper mapper
+	) : base(repository, unitOfWork, userService, mapper)
+	{
 
-    }
+	}
 
-    [ServiceFilter(typeof(TenancyRouteFilter<MembershipPlan, IMembershipPlanRepository>))]
-    public override async Task<ActionResult<MembershipPlanReadDto>> Get(int id)
-    {
-        return await base.Get(id);
-    }
+	[ServiceFilter(typeof(TenancyRouteFilter<MembershipPlan, IMembershipPlanRepository>))]
+	public override async Task<ActionResult<MembershipPlanReadDto>> Get(int id)
+	{
+		return await base.Get(id);
+	}
 
-    [ServiceFilter(typeof(TenancyRouteFilter<MembershipPlan, IMembershipPlanRepository>))]
-    public override async Task<ActionResult<MembershipPlanReadDto>> Update(
-        int id,
-        [FromBody] MembershipPlanUpdateDto updateDto
-    )
-    {
-        return await base.Update(id, updateDto);
-    }
+	[ServiceFilter(typeof(TenancyRouteFilter<MembershipPlan, IMembershipPlanRepository>))]
+	public override async Task<ActionResult<MembershipPlanReadDto>> Update(
+		int id,
+		[FromBody] MembershipPlanUpdateDto updateDto
+	)
+	{
+		return await base.Update(id, updateDto);
+	}
 
-    [ServiceFilter(typeof(TenancyRouteFilter<MembershipPlan, IMembershipPlanRepository>))]
-    public override async Task<IActionResult> Delete(int id)
-    {
-        return await base.Delete(id);
-    }
+	[ServiceFilter(typeof(TenancyRouteFilter<MembershipPlan, IMembershipPlanRepository>))]
+	public override async Task<IActionResult> Delete(int id)
+	{
+		return await base.Delete(id);
+	}
 }

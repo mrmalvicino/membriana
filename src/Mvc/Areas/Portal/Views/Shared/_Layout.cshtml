@@ -1,23 +1,23 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <partial name="~/Views/Shared/_Head.cshtml" />
+  <partial name="~/Views/Shared/_Head.cshtml" />
 </head>
 <body>
 
-    <partial name="~/Areas/Portal/Views/Shared/_PortalNavbar.cshtml" />
+  <partial name="~/Areas/Portal/Views/Shared/_PortalNavbar.cshtml" />
 
-    <main role="main" class="pb-3">
-        <div class="container">
-            @RenderBody()
-        </div>
-    </main>
+  <main role="main" class="pb-3">
+    <div class="container">
+      @RenderBody()
+    </div>
+  </main>
 
-    <partial name="~/Views/Shared/_Footer.cshtml" />
-    <partial name="~/Areas/Portal/Views/Shared/_Scripts.cshtml" />
-    <partial name="~/Views/Shared/_Scripts.cshtml" />
+  <partial name="~/Views/Shared/_Footer.cshtml" />
+  <partial name="~/Areas/Portal/Views/Shared/_Scripts.cshtml" />
+  <partial name="~/Views/Shared/_Scripts.cshtml" />
 
-    @await RenderSectionAsync("Scripts", required: false)
+  @await RenderSectionAsync("Scripts", required: false)
 
 </body>
 </html>

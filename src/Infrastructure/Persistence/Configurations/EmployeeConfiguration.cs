@@ -6,28 +6,29 @@ namespace Infrastructure.Persistence.Configurations;
 
 public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 {
-    public void Configure(EntityTypeBuilder<Employee> builder)
-    {
-        builder.ToTable("Employees");
+	public void Configure(EntityTypeBuilder<Employee> builder)
+	{
+		builder.ToTable("Employees");
 
-        builder.Property(e => e.AdmissionDate)
-               .IsRequired();
+		builder.Property(e => e.AdmissionDate)
+			   .IsRequired();
 
-        builder.Property(e => e.OrganizationId)
-               .IsRequired();
+		builder.Property(e => e.OrganizationId)
+			   .IsRequired();
 
-        builder.Property(e => e.UserId)
-               .IsRequired(false)
-               .HasMaxLength(450);
+		builder.Property(e => e.UserId)
+			   .IsRequired(false)
+			   .HasMaxLength(450);
 
-        builder.HasOne(e => e.Organization)
-               .WithMany(o => o.Employees)
-               .HasForeignKey(e => e.OrganizationId)
-               .OnDelete(DeleteBehavior.Restrict);
+		builder.HasOne(e => e.Organization)
+			   .WithMany(o => o.Employees)
+			   .HasForeignKey(e => e.OrganizationId)
+			   .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(e => e.OrganizationId);
-        builder.HasIndex(e => e.UserId)
-               .IsUnique()
-               .HasFilter("[UserId] IS NOT NULL");
-    }
+		builder.HasIndex(e => e.OrganizationId);
+
+		builder.HasIndex(e => e.UserId)
+			   .IsUnique()
+			   .HasFilter("[UserId] IS NOT NULL");
+	}
 }

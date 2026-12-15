@@ -7,7 +7,16 @@ namespace Contracts.Dtos.Payment;
 /// </summary>
 public class PaymentCreateDto : ITenantable
 {
-    public decimal Amount { get; set; }
-    public int MemberId { get; set; }
-    public int OrganizationId { get; set; }
+	public decimal Amount
+	{
+		get; set;
+	}
+	public int MemberId
+	{
+		get; set;
+	}
+	public int OrganizationId
+	{
+		get; set;
+	}
 }

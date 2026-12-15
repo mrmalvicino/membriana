@@ -129,7 +129,7 @@ body {
 	min-width: 7rem;
 }
 
-.membership-card__section + .membership-card__section {
+.membership-card__section+.membership-card__section {
 	border-top: 1px solid #e6ebf0;
 }
 
@@ -246,7 +246,7 @@ body {
 }
 
 @media (min-width: 768px) {
-	.membership-card__section + .membership-card__section {
+	.membership-card__section+.membership-card__section {
 		border-top: 0;
 		border-left: 1px solid #e6ebf0;
 	}

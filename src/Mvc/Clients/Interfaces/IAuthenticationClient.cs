@@ -5,13 +5,13 @@ namespace Mvc.Clients.Interfaces;
 
 public interface IAuthenticationClient
 {
-    Task<LoginResponseDto?> LoginAsync(LoginViewModel loginViewModel);
+	Task<LoginResponseDto?> LoginAsync(LoginViewModel loginViewModel);
 
-    Task<RegisterResponseDto?> RegisterAsync(RegisterViewModel registerViewModel);
+	Task<RegisterResponseDto?> RegisterAsync(RegisterViewModel registerViewModel);
 
-    Task<ConfirmEmailResponseDto> ConfirmEmailAsync(ConfirmEmailViewModel confirmEmailViewModel);
+	Task<ConfirmEmailResponseDto> ConfirmEmailAsync(ConfirmEmailViewModel confirmEmailViewModel);
 
-    Task<ResendConfirmationResponseDto> ResendConfirmationAsync(
-        ResendConfirmationViewModel resendConfirmationViewModel
-    );
+	Task<ResendConfirmationResponseDto> ResendConfirmationAsync(
+		ResendConfirmationViewModel resendConfirmationViewModel
+	);
 }

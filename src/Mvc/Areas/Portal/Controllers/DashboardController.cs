@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Mvc.Areas.Portal.ViewModels;
 using Mvc.Authentication;
 using Mvc.Clients.Interfaces;
+using Contracts.Dtos.Authentication;
+using Mvc.ViewModels;
 
 namespace Mvc.Areas.Portal.Controllers;
 
@@ -13,59 +15,59 @@ namespace Mvc.Areas.Portal.Controllers;
 [Authorize(Policy = AuthorizationPolicies.Portal)]
 public class DashboardController : Controller
 {
-    private readonly IPaymentClient _paymentClient;
-    private readonly IUserClient _userClient;
-    private readonly IMemberClient _memberClient;
+	private readonly IPaymentClient _paymentClient;
+	private readonly IUserClient _userClient;
+	private readonly IMemberClient _memberClient;
 
-    public DashboardController(
-        IPaymentClient paymentClient,
-        IUserClient userClient,
-        IMemberClient memberClient
-    )
-    {
-        _paymentClient = paymentClient;
-        _userClient = userClient;
-        _memberClient = memberClient;
-    }
+	public DashboardController(
+		IPaymentClient paymentClient,
+		IUserClient userClient,
+		IMemberClient memberClient
+	)
+	{
+		_paymentClient = paymentClient;
+		_userClient = userClient;
+		_memberClient = memberClient;
+	}
 
-    /// <summary>
-    /// Muestra el Dashboard.
-    /// </summary>
-    public async Task<IActionResult> Index()
-    {
-        var loggedUserContext = await _userClient.GetLoggedUserContextAsync();
-        var loggedMember = await _memberClient.GetForLoggedUserAsync();
-        var payments = await _paymentClient.GetAllForLoggedUser();
+	/// <summary>
+	/// Muestra el Dashboard.
+	/// </summary>
+	public async Task<IActionResult> Index()
+	{
+		LoggedUserContextDto loggedUserContext = await _userClient.GetLoggedUserContextAsync();
+		MemberViewModel? loggedMember = await _memberClient.GetForLoggedUserAsync();
+		List<PaymentViewModel> payments = await _paymentClient.GetAllForLoggedUser();
 
-        var lastPayment = payments
-            .OrderByDescending(payment => payment.DateTime)
-            .FirstOrDefault();
+		PaymentViewModel? lastPayment = payments
+			.OrderByDescending(payment => payment.DateTime)
+			.FirstOrDefault();
 
-        if (!loggedUserContext.MemberId.HasValue)
-        {
-            return Forbid();
-        }
+		if (!loggedUserContext.MemberId.HasValue)
+		{
+			return Forbid();
+		}
 
-        if (loggedMember == null)
-        {
-            return NotFound();
-        }
+		if (loggedMember == null)
+		{
+			return NotFound();
+		}
 
-        var dashboard = new DashboardViewModel
-        {
-            MemberFullName = loggedMember.Name,
-            ProfileImageUrl = loggedMember.ProfileImage?.Url,
+		DashboardViewModel dashboard = new DashboardViewModel
+		{
+			MemberFullName = loggedMember.Name,
+			ProfileImageUrl = loggedMember.ProfileImage?.Url,
 
-            OrganizationName = loggedUserContext.OrganizationName,
-            MembershipPlanName = loggedMember.MembershipPlan?.Name ?? string.Empty,
+			OrganizationName = loggedUserContext.OrganizationName,
+			MembershipPlanName = loggedMember.MembershipPlan?.Name ?? string.Empty,
 
-            AdmissionDate = loggedMember.AdmissionDate,
-            Status = loggedMember.MemberStatus,
+			AdmissionDate = loggedMember.AdmissionDate,
+			Status = loggedMember.MemberStatus,
 
-            LastPaymentAmount = lastPayment?.Amount,
-            LastPaymentDate = lastPayment?.DateTime
-        };
+			LastPaymentAmount = lastPayment?.Amount,
+			LastPaymentDate = lastPayment?.DateTime
+		};
 
-        return View(dashboard);
-    }
+		return View(dashboard);
+	}
 }

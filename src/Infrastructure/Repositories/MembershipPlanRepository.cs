@@ -6,8 +6,8 @@ namespace Infrastructure.Repositories;
 
 public class MembershipPlanRepository : BaseRepository<MembershipPlan>, IMembershipPlanRepository
 {
-    public MembershipPlanRepository(AppDbContext dbContext) : base(dbContext)
-    {
+	public MembershipPlanRepository(AppDbContext dbContext) : base(dbContext)
+	{
 
-    }
+	}
 }

@@ -14,15 +14,27 @@ public class UserProfileUpdateDto
 	public string UserEmail { get; set; } = null!;
 
 	[StringLength(50)]
-	public string? Phone { get; set; }
+	public string? Phone
+	{
+		get; set;
+	}
 
 	[StringLength(50)]
-	public string? Dni { get; set; }
+	public string? Dni
+	{
+		get; set;
+	}
 
 	[Required]
-	public DateTime? BirthDate { get; set; }
+	public DateTime? BirthDate
+	{
+		get; set;
+	}
 
 	[Url]
 	[StringLength(2048)]
-	public string? ProfileImageUrl { get; set; }
+	public string? ProfileImageUrl
+	{
+		get; set;
+	}
 }

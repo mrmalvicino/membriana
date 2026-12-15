@@ -15,24 +15,30 @@ namespace Domain.Entities;
 /// </remarks>
 public class PricingPlan
 {
-    #region Id
-    public int Id { get; set; }
-    #endregion
+	#region Id
+	public int Id
+	{
+		get; set;
+	}
+	#endregion
 
-    #region Name
-    [Required]
-    [Display(Name = "Nombre")]
-    public string Name { get; set; } = null!;
-    #endregion
+	#region Name
+	[Required]
+	[Display(Name = "Nombre")]
+	public string Name { get; set; } = null!;
+	#endregion
 
-    #region Amount
-    [Required]
-    [Display(Name = "Monto")]
-    public decimal Amount { get; set; }
-    #endregion
+	#region Amount
+	[Required]
+	[Display(Name = "Monto")]
+	public decimal Amount
+	{
+		get; set;
+	}
+	#endregion
 
-    #region Organizations
-    [ValidateNever]
-    public virtual ICollection<Organization> Organizations { get; set; } = new List<Organization>();
-    #endregion
+	#region Organizations
+	[ValidateNever]
+	public virtual ICollection<Organization> Organizations { get; set; } = new List<Organization>();
+	#endregion
 }

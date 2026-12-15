@@ -4,14 +4,20 @@ public class UserMenuViewModel
 {
 	public string Name { get; set; } = "Usuario";
 	public string Email { get; set; } = string.Empty;
-	public string? ProfileImageUrl { get; set; }
-	public bool LoadFailed { get; set; }
+	public string? ProfileImageUrl
+	{
+		get; set;
+	}
+	public bool LoadFailed
+	{
+		get; set;
+	}
 
 	public string Initials
 	{
 		get
 		{
-			var words = Name.Split(
+			string[] words = Name.Split(
 				' ',
 				StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
 			);

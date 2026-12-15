@@ -12,318 +12,325 @@ namespace Infrastructure.Services;
 
 public class UserManagementService : IUserManagementService
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IAccountService _accountService;
-    private readonly PasswordOptions _passwordOptions;
+	private readonly IUnitOfWork _unitOfWork;
+	private readonly IAccountService _accountService;
+	private readonly PasswordOptions _passwordOptions;
 
-    public UserManagementService(
-        IUnitOfWork unitOfWork,
-        IAccountService accountService,
-        IOptions<IdentityOptions> identityOptions
-    )
-    {
-        _unitOfWork = unitOfWork;
-        _accountService = accountService;
-        _passwordOptions = identityOptions.Value.Password;
-    }
+	public UserManagementService(
+		IUnitOfWork unitOfWork,
+		IAccountService accountService,
+		IOptions<IdentityOptions> identityOptions
+	)
+	{
+		_unitOfWork = unitOfWork;
+		_accountService = accountService;
+		_passwordOptions = identityOptions.Value.Password;
+	}
 
-    public async Task<List<UserReadDto>> GetAllAsync(int organizationId)
-    {
-        var users = await _unitOfWork.AppUserRepository.GetAllByOrganizationAsync(organizationId);
-        var dtos = new List<UserReadDto>(users.Count);
+	public async Task<List<UserReadDto>> GetAllAsync(int organizationId)
+	{
+		List<AppUser> users = await _unitOfWork.AppUserRepository.GetAllByOrganizationAsync(
+			organizationId);
 
-        foreach (var user in users)
-        {
-            dtos.Add(await MapToReadDtoAsync(user));
-        }
+		List<UserReadDto> dtos = new List<UserReadDto>(users.Count);
 
-        return dtos;
-    }
+		foreach (AppUser user in users)
+		{
+			dtos.Add(await MapToReadDtoAsync(user));
+		}
 
-    public async Task<UserReadDto?> GetByIdAsync(string id, int organizationId)
-    {
-        var user = await _unitOfWork.AppUserRepository.GetByIdAsync(id, organizationId);
+		return dtos;
+	}
 
-        if (user == null)
-        {
-            return null;
-        }
+	public async Task<UserReadDto?> GetByIdAsync(string id, int organizationId)
+	{
+		AppUser? user = await _unitOfWork.AppUserRepository.GetByIdAsync(id, organizationId);
 
-        return await MapToReadDtoAsync(user);
-    }
+		if (user == null)
+		{
+			return null;
+		}
 
-    public async Task<List<UserCandidateDto>> GetEligibleMembersAsync(int organizationId)
-    {
-        var members = await _unitOfWork.MemberRepository.GetAllAsync(organizationId);
+		return await MapToReadDtoAsync(user);
+	}
 
-        return members
-            .Where(member => string.IsNullOrWhiteSpace(member.UserId))
-            .OrderBy(member => member.Name)
-            .Select(
-                member => new UserCandidateDto
-                {
-                    Id = member.Id,
-                    ReferenceCode = member.ReferenceCode,
-                    Name = member.Name,
-                    Email = member.Email
-                }
-            )
-            .ToList();
-    }
+	public async Task<List<UserCandidateDto>> GetEligibleMembersAsync(int organizationId)
+	{
+		IEnumerable<Member> members = await _unitOfWork.MemberRepository.GetAllAsync(
+			organizationId);
 
-    public async Task<List<UserCandidateDto>> GetEligibleEmployeesAsync(int organizationId)
-    {
-        var employees = await _unitOfWork.EmployeeRepository.GetAllAsync(organizationId);
+		return members
+			.Where(member => string.IsNullOrWhiteSpace(member.UserId))
+			.OrderBy(member => member.Name)
+			.Select(
+				member => new UserCandidateDto
+				{
+					Id = member.Id,
+					ReferenceCode = member.ReferenceCode,
+					Name = member.Name,
+					Email = member.Email
+				}
+			)
+			.ToList();
+	}
 
-        return employees
-            .Where(employee => string.IsNullOrWhiteSpace(employee.UserId))
-            .OrderBy(employee => employee.Name)
-            .Select(
-                employee => new UserCandidateDto
-                {
-                    Id = employee.Id,
-                    ReferenceCode = employee.ReferenceCode,
-                    Name = employee.Name,
-                    Email = employee.Email
-                }
-            )
-            .ToList();
-    }
+	public async Task<List<UserCandidateDto>> GetEligibleEmployeesAsync(int organizationId)
+	{
+		IEnumerable<Employee> employees = await _unitOfWork.EmployeeRepository.GetAllAsync(
+			organizationId);
 
-    public async Task<RegisterResponseDto> CreateUserForMemberAsync(
-        int memberId,
-        int organizationId
-    )
-    {
-        var member = await _unitOfWork.MemberRepository.GetByIdAsync(memberId);
+		return employees
+			.Where(employee => string.IsNullOrWhiteSpace(employee.UserId))
+			.OrderBy(employee => employee.Name)
+			.Select(
+				employee => new UserCandidateDto
+				{
+					Id = employee.Id,
+					ReferenceCode = employee.ReferenceCode,
+					Name = employee.Name,
+					Email = employee.Email
+				}
+			)
+			.ToList();
+	}
 
-        if (member == null || member.OrganizationId != organizationId)
-        {
-            throw new KeyNotFoundException("El socio no existe.");
-        }
+	public async Task<RegisterResponseDto> CreateUserForMemberAsync(
+		int memberId,
+		int organizationId
+	)
+	{
+		Member? member = await _unitOfWork.MemberRepository.GetByIdAsync(memberId);
 
-        if (!string.IsNullOrWhiteSpace(member.UserId))
-        {
-            throw new InvalidOperationException("El socio ya tiene un usuario asociado.");
-        }
+		if (member == null || member.OrganizationId != organizationId)
+		{
+			throw new KeyNotFoundException("El socio no existe.");
+		}
 
-        return await CreateLinkedUserAsync(
-            email: member.Email,
-            organizationId: organizationId,
-            role: AppRole.Member,
-            onLinked: userId => member.UserId = userId,
-            successMessage: "Se creó el usuario para el socio y se envió el correo de confirmación."
-        );
-    }
+		if (!string.IsNullOrWhiteSpace(member.UserId))
+		{
+			throw new InvalidOperationException("El socio ya tiene un usuario asociado.");
+		}
 
-    public async Task<RegisterResponseDto> CreateUserForEmployeeAsync(
-        int employeeId,
-        int organizationId
-    )
-    {
-        var employee = await _unitOfWork.EmployeeRepository.GetByIdAsync(employeeId);
+		return await CreateLinkedUserAsync(
+			email: member.Email,
+			organizationId: organizationId,
+			role: AppRole.Member,
+			onLinked: userId => member.UserId = userId,
+			successMessage: "Se creó el usuario para el socio y se envió el correo de confirmación."
+		);
+	}
 
-        if (employee == null || employee.OrganizationId != organizationId)
-        {
-            throw new KeyNotFoundException("El empleado no existe.");
-        }
+	public async Task<RegisterResponseDto> CreateUserForEmployeeAsync(
+		int employeeId,
+		int organizationId
+	)
+	{
+		Employee? employee = await _unitOfWork.EmployeeRepository.GetByIdAsync(employeeId);
 
-        if (!string.IsNullOrWhiteSpace(employee.UserId))
-        {
-            throw new InvalidOperationException("El empleado ya tiene un usuario asociado.");
-        }
+		if (employee == null || employee.OrganizationId != organizationId)
+		{
+			throw new KeyNotFoundException("El empleado no existe.");
+		}
 
-        return await CreateLinkedUserAsync(
-            email: employee.Email,
-            organizationId: organizationId,
-            role: AppRole.Employee,
-            onLinked: userId => employee.UserId = userId,
-            successMessage:
-                "Se creó el usuario para el empleado y se envió el correo de confirmación."
-        );
-    }
+		if (!string.IsNullOrWhiteSpace(employee.UserId))
+		{
+			throw new InvalidOperationException("El empleado ya tiene un usuario asociado.");
+		}
 
-    public async Task DeleteAsync(string id, int organizationId, string loggedUserId)
-    {
-        var user = await _unitOfWork.AppUserRepository.GetByIdAsync(id, organizationId);
+		return await CreateLinkedUserAsync(
+			email: employee.Email,
+			organizationId: organizationId,
+			role: AppRole.Employee,
+			onLinked: userId => employee.UserId = userId,
+			successMessage:
+				"Se creó el usuario para el empleado y se envió el correo de confirmación."
+		);
+	}
 
-        if (user == null)
-        {
-            throw new KeyNotFoundException("El usuario no existe.");
-        }
+	public async Task DeleteAsync(string id, int organizationId, string loggedUserId)
+	{
+		AppUser? user = await _unitOfWork.AppUserRepository.GetByIdAsync(id, organizationId);
 
-        if (string.Equals(user.Id, loggedUserId, StringComparison.Ordinal))
-        {
-            throw new InvalidOperationException("No podés eliminar tu propio usuario.");
-        }
+		if (user == null)
+		{
+			throw new KeyNotFoundException("El usuario no existe.");
+		}
 
-        try
-        {
-            if (user.Employee != null)
-            {
-                user.Employee.UserId = null;
-            }
+		if (string.Equals(user.Id, loggedUserId, StringComparison.Ordinal))
+		{
+			throw new InvalidOperationException("No podés eliminar tu propio usuario.");
+		}
 
-            if (user.Member != null)
-            {
-                user.Member.UserId = null;
-            }
+		try
+		{
+			if (user.Employee != null)
+			{
+				user.Employee.UserId = null;
+			}
 
-            var result = await _unitOfWork.IdentityService.DeleteUser(user);
+			if (user.Member != null)
+			{
+				user.Member.UserId = null;
+			}
 
-            if (!result.Succeeded)
-            {
-                throw new ApplicationException(
-                    string.Join(", ", result.Errors.Select(error => error.Description))
-                );
-            }
+			IdentityResult result = await _unitOfWork.IdentityService.DeleteUser(user);
 
-            await _unitOfWork.SaveChangesAsync();
-        }
-        catch
-        {
-            _unitOfWork.DiscardChanges();
-            throw;
-        }
-    }
+			if (!result.Succeeded)
+			{
+				throw new ApplicationException(
+					string.Join(", ", result.Errors.Select(error => error.Description))
+				);
+			}
 
-    private async Task<UserReadDto> MapToReadDtoAsync(AppUser user)
-    {
-        var roles = await _unitOfWork.IdentityService.GetRoles(user);
+			await _unitOfWork.SaveChangesAsync();
+		}
+		catch
+		{
+			_unitOfWork.DiscardChanges();
+			throw;
+		}
+	}
 
-        return new UserReadDto
-        {
-            Id = user.Id,
-            ReferenceCode = user.ReferenceCode,
-            Email = user.Email ?? string.Empty,
-            EmailConfirmed = user.EmailConfirmed,
-            Role = roles.FirstOrDefault() ?? string.Empty,
-            LinkedPersonName = user.Employee?.Name ?? user.Member?.Name,
-            LinkedPersonType =
-                user.Employee != null ? "Empleado" : user.Member != null ? "Socio" : null
-        };
-    }
+	private async Task<UserReadDto> MapToReadDtoAsync(AppUser user)
+	{
+		IList<string> roles = await _unitOfWork.IdentityService.GetRoles(user);
 
-    private async Task<RegisterResponseDto> CreateLinkedUserAsync(
-        string email,
-        int organizationId,
-        AppRole role,
-        Action<string> onLinked,
-        string successMessage
-    )
-    {
-        if (await _unitOfWork.IdentityService.FindByEmail(email) != null)
-        {
-            throw new InvalidOperationException("Mail de usuario en uso.");
-        }
+		return new UserReadDto
+		{
+			Id = user.Id,
+			ReferenceCode = user.ReferenceCode,
+			Email = user.Email ?? string.Empty,
+			EmailConfirmed = user.EmailConfirmed,
+			Role = roles.FirstOrDefault() ?? string.Empty,
+			LinkedPersonName = user.Employee?.Name ?? user.Member?.Name,
+			LinkedPersonType =
+				user.Employee != null ? "Empleado" : user.Member != null ? "Socio" : null
+		};
+	}
 
-        var user = new AppUser
-        {
-            UserName = email,
-            Email = email,
-            NormalizedEmail = email.ToUpperInvariant(),
-            NormalizedUserName = email.ToUpperInvariant(),
-            EmailConfirmed = false,
-            OrganizationId = organizationId,
-        };
+	private async Task<RegisterResponseDto> CreateLinkedUserAsync(
+		string email,
+		int organizationId,
+		AppRole role,
+		Action<string> onLinked,
+		string successMessage
+	)
+	{
+		if (await _unitOfWork.IdentityService.FindByEmail(email) != null)
+		{
+			throw new InvalidOperationException("Mail de usuario en uso.");
+		}
 
-        var temporaryPassword = GenerateTemporaryPassword();
+		AppUser user = new AppUser
+		{
+			UserName = email,
+			Email = email,
+			NormalizedEmail = email.ToUpperInvariant(),
+			NormalizedUserName = email.ToUpperInvariant(),
+			EmailConfirmed = false,
+			OrganizationId = organizationId,
+		};
 
-        try
-        {
-            var result = await _unitOfWork.IdentityService.CreateUser(user, temporaryPassword);
+		string temporaryPassword = GenerateTemporaryPassword();
 
-            if (!result.Succeeded)
-            {
-                throw new ApplicationException(
-                    string.Join(", ", result.Errors.Select(error => error.Description))
-                );
-            }
+		try
+		{
+			IdentityResult result = await _unitOfWork.IdentityService.CreateUser(
+				user, temporaryPassword);
 
-            var roleResult = await _unitOfWork.IdentityService.AddToRole(user, role);
+			if (!result.Succeeded)
+			{
+				throw new ApplicationException(
+					string.Join(", ", result.Errors.Select(error => error.Description))
+				);
+			}
 
-            if (!roleResult.Succeeded)
-            {
-                throw new ApplicationException(
-                    string.Join(", ", roleResult.Errors.Select(error => error.Description))
-                );
-            }
+			IdentityResult roleResult = await _unitOfWork.IdentityService.AddToRole(user, role);
 
-            onLinked(user.Id);
+			if (!roleResult.Succeeded)
+			{
+				throw new ApplicationException(
+					string.Join(", ", roleResult.Errors.Select(error => error.Description))
+				);
+			}
 
-            await _unitOfWork.SaveChangesAsync();
-        }
-        catch
-        {
-            _unitOfWork.DiscardChanges();
-            throw;
-        }
+			onLinked(user.Id);
 
-        try
-        {
-            await _accountService.SendUserWelcomeAsync(user, temporaryPassword);
-        }
-        catch (Exception ex)
-        {
-            throw new ApplicationException(
-                "Se creó el usuario, pero no se pudo enviar el correo "
-                    + "con las credenciales y el enlace de confirmación.",
-                ex
-            );
-        }
+			await _unitOfWork.SaveChangesAsync();
+		}
+		catch
+		{
+			_unitOfWork.DiscardChanges();
+			throw;
+		}
 
-        return new RegisterResponseDto
-        {
-            Message = successMessage,
-            UserEmail = user.Email ?? email
-        };
-    }
+		try
+		{
+			await _accountService.SendUserWelcomeAsync(user, temporaryPassword);
+		}
+		catch (Exception ex)
+		{
+			throw new ApplicationException(
+				"Se creó el usuario, pero no se pudo enviar el correo "
+					+ "con las credenciales y el enlace de confirmación.",
+				ex
+			);
+		}
 
-    private string GenerateTemporaryPassword()
-    {
-        const string lowercase = "abcdefghijklmnopqrstuvwxyz";
-        const string uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        const string digits = "0123456789";
-        const string symbols = "!@#$%^&*()-_=+[]{};:,.<>/?\\|`~'\"";
-        const string alphabet = lowercase + uppercase + digits + symbols;
+		return new RegisterResponseDto
+		{
+			Message = successMessage,
+			UserEmail = user.Email ?? email
+		};
+	}
 
-        if (_passwordOptions.RequiredUniqueChars > alphabet.Length)
-        {
-            throw new ApplicationException(
-                "La política de caracteres únicos de Identity "
-                    + "no permite generar una contraseña temporal."
-            );
-        }
+	private string GenerateTemporaryPassword()
+	{
+		const string lowercase = "abcdefghijklmnopqrstuvwxyz";
+		const string uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+		const string digits = "0123456789";
+		const string symbols = "!@#$%^&*()-_=+[]{};:,.<>/?\\|`~'\"";
+		const string alphabet = lowercase + uppercase + digits + symbols;
 
-        var characters = new List<char>();
+		if (_passwordOptions.RequiredUniqueChars > alphabet.Length)
+		{
+			throw new ApplicationException(
+				"La política de caracteres únicos de Identity "
+					+ "no permite generar una contraseña temporal."
+			);
+		}
 
-        foreach (var characterSet in new[] { lowercase, uppercase, digits, symbols })
-        {
-            characters.Add(characterSet[RandomNumberGenerator.GetInt32(characterSet.Length)]);
-        }
+		List<char> characters = new List<char>();
 
-        while (characters.Distinct().Count() < _passwordOptions.RequiredUniqueChars)
-        {
-            var availableCharacters = alphabet.Except(characters).ToArray();
-            characters.Add(
-                availableCharacters[RandomNumberGenerator.GetInt32(availableCharacters.Length)]
-            );
-        }
+		foreach (string? characterSet in new[] { lowercase, uppercase, digits, symbols })
+		{
+			characters.Add(characterSet[RandomNumberGenerator.GetInt32(characterSet.Length)]);
+		}
 
-        var length = Math.Max(16, _passwordOptions.RequiredLength);
+		while (characters.Distinct().Count() < _passwordOptions.RequiredUniqueChars)
+		{
+			char[] availableCharacters = alphabet.Except(characters).ToArray();
 
-        while (characters.Count < length)
-        {
-            characters.Add(alphabet[RandomNumberGenerator.GetInt32(alphabet.Length)]);
-        }
+			characters.Add(
+				availableCharacters[RandomNumberGenerator.GetInt32(availableCharacters.Length)]
+			);
+		}
 
-        for (var index = characters.Count - 1; index > 0; index--)
-        {
-            var otherIndex = RandomNumberGenerator.GetInt32(index + 1);
-            (characters[index], characters[otherIndex]) =
-                (characters[otherIndex], characters[index]);
-        }
+		int length = Math.Max(16, _passwordOptions.RequiredLength);
 
-        return new string(characters.ToArray());
-    }
+		while (characters.Count < length)
+		{
+			characters.Add(alphabet[RandomNumberGenerator.GetInt32(alphabet.Length)]);
+		}
+
+		for (int index = characters.Count - 1; index > 0; index--)
+		{
+			int otherIndex = RandomNumberGenerator.GetInt32(index + 1);
+
+			(characters[index], characters[otherIndex]) =
+				(characters[otherIndex], characters[index]);
+		}
+
+		return new string(characters.ToArray());
+	}
 }

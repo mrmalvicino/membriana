@@ -6,8 +6,8 @@ namespace Mvc.Profiles;
 
 public class ImageProfile : Profile
 {
-    public ImageProfile()
-    {
-        CreateMap<ImageReadDto, ImageViewModel>().ReverseMap();
-    }
+	public ImageProfile()
+	{
+		CreateMap<ImageReadDto, ImageViewModel>().ReverseMap();
+	}
 }

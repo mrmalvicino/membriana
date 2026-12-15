@@ -6,11 +6,11 @@ namespace Mvc.Profiles;
 
 public class AuthenticationProfile : Profile
 {
-    public AuthenticationProfile()
-    {
-        CreateMap<LoginViewModel, LoginRequestDto>();
-        CreateMap<RegisterViewModel, RegisterRequestDto>();
-        CreateMap<ConfirmEmailViewModel, ConfirmEmailRequestDto>();
-        CreateMap<ResendConfirmationViewModel, ResendConfirmationRequestDto>();
-    }
+	public AuthenticationProfile()
+	{
+		CreateMap<LoginViewModel, LoginRequestDto>();
+		CreateMap<RegisterViewModel, RegisterRequestDto>();
+		CreateMap<ConfirmEmailViewModel, ConfirmEmailRequestDto>();
+		CreateMap<ResendConfirmationViewModel, ResendConfirmationRequestDto>();
+	}
 }

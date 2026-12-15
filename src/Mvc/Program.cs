@@ -10,194 +10,208 @@ using System.Text;
 namespace Mvc;
 
 /// <summary>
-/// Punto de entrada de la aplicación y bootstrapper del frontend MVC.
-/// Configura el contenedor de dependencias (DI), middleware pipeline y rutas.
+/// Inicializa el contenedor de dependencias, la autenticación y las rutas del frontend MVC.
 /// </summary>
 public class Program
 {
-    /// <summary>
-    /// Método principal que inicializa y ejecuta la aplicación web.
-    /// </summary>
-    /// <param name="args">Argumentos de línea de comandos.</param>
-    public static void Main(string[] args)
-    {
-        var builder = WebApplication.CreateBuilder(args);
-        var jwtSettings = builder.Configuration.GetSection("Jwt");
-        var signingKey = jwtSettings["Key"];
+	/// <summary>
+	/// Inicializa y ejecuta la aplicación web.
+	/// </summary>
+	/// <param name="args">Argumentos de línea de comandos.</param>
+	public static void Main(string[] args)
+	{
+		WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+		IConfigurationSection jwtSettings = builder.Configuration.GetSection("Jwt");
+		string? signingKey = jwtSettings["Key"];
 
-        if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingKey) < 32)
-        {
-            throw new InvalidOperationException("Configure Jwt:Key con una clave de al menos 32 bytes mediante un proveedor de secretos.");
-        }
+		if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingKey) < 32)
+		{
+			throw new InvalidOperationException(
+				"Configure Jwt:Key con una clave de al menos 32 bytes " +
+				"mediante un proveedor de secretos.");
+		}
 
-        if (string.IsNullOrWhiteSpace(jwtSettings["Issuer"]) || string.IsNullOrWhiteSpace(jwtSettings["Audience"]))
-        {
-            throw new InvalidOperationException("Configure Jwt:Issuer y Jwt:Audience con los mismos valores que la API.");
-        }
+		if (string.IsNullOrWhiteSpace(jwtSettings["Issuer"]) ||
+			string.IsNullOrWhiteSpace(jwtSettings["Audience"]))
+		{
+			throw new InvalidOperationException(
+				"Configure Jwt:Issuer y Jwt:Audience con los mismos valores que la API.");
+		}
 
-        if (jwtSettings.GetValue<int>("ExpireMinutes") <= 0)
-        {
-            throw new InvalidOperationException("Jwt:ExpireMinutes debe ser mayor que cero.");
-        }
+		if (jwtSettings.GetValue<int>("ExpireMinutes") <= 0)
+		{
+			throw new InvalidOperationException("Jwt:ExpireMinutes debe ser mayor que cero.");
+		}
 
-        var key = Encoding.UTF8.GetBytes(signingKey);
+		byte[] key = Encoding.UTF8.GetBytes(signingKey);
+		builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
-        builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+		#region Autenticación
 
-        #region Authentication
+		builder.Services.AddHttpContextAccessor();
+		builder.Services.AddHttpClient<IAuthenticationClient, AuthenticationClient>();
+		builder.Services.AddScoped<ICookieService, CookieService>();
 
-        builder.Services.AddHttpContextAccessor();
-        builder.Services.AddHttpClient<IAuthenticationClient, AuthenticationClient>();
-        builder.Services.AddScoped<ICookieService, CookieService>();
+		builder.Services
+			.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+			.AddJwtBearer(options =>
+			{
+				options.RequireHttpsMetadata = true;
+				options.SaveToken = true;
+				options.MapInboundClaims = true;
 
-        builder.Services
-            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(options =>
-            {
-                options.RequireHttpsMetadata = true;
-                options.SaveToken = true;
-                options.MapInboundClaims = true;
+				options.TokenValidationParameters = new TokenValidationParameters
+				{
+					ValidateIssuer = true,
+					ValidIssuer = jwtSettings["Issuer"],
+					ValidateAudience = true,
+					ValidAudience = jwtSettings["Audience"],
+					ValidateIssuerSigningKey = true,
+					IssuerSigningKey = new SymmetricSecurityKey(key),
+					ValidateLifetime = true,
+					ClockSkew = TimeSpan.Zero,
+					RoleClaimType = ClaimTypes.Role
+				};
 
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidIssuer = jwtSettings["Issuer"],
-                    ValidateAudience = true,
-                    ValidAudience = jwtSettings["Audience"],
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(key),
-                    ValidateLifetime = true,
-                    ClockSkew = TimeSpan.Zero,
-                    RoleClaimType = ClaimTypes.Role
-                };
+				options.Events = new JwtBearerEvents
+				{
+					OnMessageReceived = context =>
+					{
+						context.Token = context.Request.Cookies["jwt"];
 
-                options.Events = new JwtBearerEvents
-                {
-                    OnMessageReceived = context =>
-                    {
-                        context.Token = context.Request.Cookies["jwt"];
+						if (string.IsNullOrWhiteSpace(context.Token))
+						{
+							context.NoResult();
+						}
 
-                        if (string.IsNullOrWhiteSpace(context.Token))
-                        {
-                            context.NoResult();
-                        }
+						return Task.CompletedTask;
+					},
+					OnTokenValidated = context =>
+					{
+						ICookieService cookieService = context.HttpContext.RequestServices
+							.GetRequiredService<ICookieService>();
 
-                        return Task.CompletedTask;
-                    },
-                    OnTokenValidated = context =>
-                    {
-                        var cookieService = context.HttpContext.RequestServices.GetRequiredService<ICookieService>();
+						cookieService.SetJwtCookie(
+							context.Request.Cookies["jwt"]!,
+							new DateTimeOffset(context.SecurityToken.ValidTo, TimeSpan.Zero));
 
-                        cookieService.SetJwtCookie(
-                            context.Request.Cookies["jwt"]!,
-                            new DateTimeOffset(context.SecurityToken.ValidTo, TimeSpan.Zero));
+						return Task.CompletedTask;
+					},
+					OnAuthenticationFailed = context =>
+					{
+						context.HttpContext.RequestServices
+							.GetRequiredService<ICookieService>()
+							.DeleteJwtCookie();
 
-                        return Task.CompletedTask;
-                    },
-                    OnAuthenticationFailed = context =>
-                    {
-                        context.HttpContext.RequestServices.GetRequiredService<ICookieService>().DeleteJwtCookie();
-                        return Task.CompletedTask;
-                    },
-                    OnChallenge = context =>
-                    {
-                        context.HandleResponse();
-                        context.HttpContext.RequestServices.GetRequiredService<ICookieService>().DeleteJwtCookie();
-                        var returnUrl = context.Request.PathBase + context.Request.Path + context.Request.QueryString;
-                        var loginUrl = context.Request.PathBase + "/Authentication/Login";
-                        context.Response.Redirect(loginUrl + "?returnUrl=" + Uri.EscapeDataString(returnUrl));
-                        return Task.CompletedTask;
-                    }
-                };
-            });
+						return Task.CompletedTask;
+					},
+					OnChallenge = context =>
+					{
+						context.HandleResponse();
 
-        builder.Services.AddAuthorization(AuthorizationPolicies.Configure);
+						context.HttpContext.RequestServices
+							.GetRequiredService<ICookieService>()
+							.DeleteJwtCookie();
 
-        #endregion
+						string returnUrl = context.Request.PathBase + context.Request.Path +
+							context.Request.QueryString;
 
-        #region HTTP Client
+						string loginUrl = context.Request.PathBase + "/Authentication/Login";
 
-        builder.Services.AddTransient<JwtCookieHandler>();
+						context.Response.Redirect(
+							loginUrl + "?returnUrl=" + Uri.EscapeDataString(returnUrl));
 
-        builder.Services.AddHttpClient<IEmployeeClient, EmployeeClient>()
-            .AddHttpMessageHandler<JwtCookieHandler>();
+						return Task.CompletedTask;
+					}
+				};
+			});
 
-        builder.Services.AddHttpClient<IMemberClient, MemberClient>()
-            .AddHttpMessageHandler<JwtCookieHandler>();
+		builder.Services.AddAuthorization(AuthorizationPolicies.Configure);
 
-        builder.Services.AddHttpClient<IMembershipPlanClient, MembershipPlanClient>()
-            .AddHttpMessageHandler<JwtCookieHandler>();
+		#endregion
 
-        builder.Services.AddHttpClient<IPaymentClient, PaymentClient>()
-            .AddHttpMessageHandler<JwtCookieHandler>();
+		#region Cliente HTTP
 
-        builder.Services.AddHttpClient<IMemberStatusClient, MemberStatusClient>()
-            .AddHttpMessageHandler<JwtCookieHandler>();
+		builder.Services.AddTransient<JwtCookieHandler>();
 
-        builder.Services.AddHttpClient<IUserClient, UserClient>()
-            .AddHttpMessageHandler<JwtCookieHandler>();
+		builder.Services.AddHttpClient<IEmployeeClient, EmployeeClient>()
+			.AddHttpMessageHandler<JwtCookieHandler>();
 
-        #endregion
+		builder.Services.AddHttpClient<IMemberClient, MemberClient>()
+			.AddHttpMessageHandler<JwtCookieHandler>();
 
-        #region MVC
+		builder.Services.AddHttpClient<IMembershipPlanClient, MembershipPlanClient>()
+			.AddHttpMessageHandler<JwtCookieHandler>();
 
-        builder.Services.AddControllersWithViews();
-        builder.Services.AddSession();
+		builder.Services.AddHttpClient<IPaymentClient, PaymentClient>()
+			.AddHttpMessageHandler<JwtCookieHandler>();
 
-        #endregion
+		builder.Services.AddHttpClient<IMemberStatusClient, MemberStatusClient>()
+			.AddHttpMessageHandler<JwtCookieHandler>();
 
-        var app = builder.Build();
+		builder.Services.AddHttpClient<IUserClient, UserClient>()
+			.AddHttpMessageHandler<JwtCookieHandler>();
 
-        #region Middleware Pipeline
+		#endregion
 
-        if (app.Environment.IsDevelopment())
-        {
-            app.UseDeveloperExceptionPage();
-            app.UseStatusCodePagesWithReExecute("/Error/{0}");
-        }
-        else
-        {
-            app.UseExceptionHandler("/Error");
-            app.UseStatusCodePagesWithReExecute("/Error/{0}");
-            app.UseHsts();
-        }
+		#region MVC
 
-        app.UseHttpsRedirection();
-        app.UseStaticFiles();
-        app.UseRouting();
-        app.UseSession();
-        app.UseAuthentication();
-        app.UseMiddleware<ApiAuthorizationMiddleware>();
-        app.UseAuthorization();
+		builder.Services.AddControllersWithViews();
+		builder.Services.AddSession();
 
-        app.MapAreaControllerRoute(
-            name: "admin",
-            areaName: "Admin",
-            pattern: "Admin/{controller=Dashboard}/{action=Index}/{id?}"
-        );
+		#endregion
 
-        app.MapAreaControllerRoute(
-            name: "portal",
-            areaName: "Portal",
-            pattern: "Portal/{controller=Dashboard}/{action=Index}/{id?}"
-        );
+		WebApplication app = builder.Build();
 
-        app.MapControllerRoute(
-            name: "default",
-            pattern: "{controller=Home}/{action=Index}/{id?}"
-        );
+		#region Canalización de solicitudes
 
-        #endregion
+		if (app.Environment.IsDevelopment())
+		{
+			app.UseDeveloperExceptionPage();
+			app.UseStatusCodePagesWithReExecute("/Error/{0}");
+		}
+		else
+		{
+			app.UseExceptionHandler("/Error");
+			app.UseStatusCodePagesWithReExecute("/Error/{0}");
+			app.UseHsts();
+		}
 
-        #region Globalization
+		app.UseHttpsRedirection();
+		app.UseStaticFiles();
+		app.UseRouting();
+		app.UseSession();
+		app.UseAuthentication();
+		app.UseMiddleware<ApiAuthorizationMiddleware>();
+		app.UseAuthorization();
 
-        var culture = new CultureInfo("es-AR");
+		app.MapAreaControllerRoute(
+			name: "admin",
+			areaName: "Admin",
+			pattern: "Admin/{controller=Dashboard}/{action=Index}/{id?}"
+		);
 
-        CultureInfo.DefaultThreadCurrentCulture = culture;
-        CultureInfo.DefaultThreadCurrentUICulture = culture;
+		app.MapAreaControllerRoute(
+			name: "portal",
+			areaName: "Portal",
+			pattern: "Portal/{controller=Dashboard}/{action=Index}/{id?}"
+		);
 
-        #endregion
+		app.MapControllerRoute(
+			name: "default",
+			pattern: "{controller=Home}/{action=Index}/{id?}"
+		);
 
-        app.Run();
-    }
+		#endregion
+
+		#region Configuración regional
+
+		CultureInfo culture = new CultureInfo("es-AR");
+		CultureInfo.DefaultThreadCurrentCulture = culture;
+		CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+		#endregion
+
+		app.Run();
+	}
 }

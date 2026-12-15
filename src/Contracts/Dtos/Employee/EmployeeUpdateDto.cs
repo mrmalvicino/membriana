@@ -4,5 +4,8 @@ namespace Contracts.Dtos.Employee;
 
 public class EmployeeUpdateDto : PersonUpdateDto
 {
-    public int OrganizationId { get; set; }
+	public int OrganizationId
+	{
+		get; set;
+	}
 }

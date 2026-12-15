@@ -5,6 +5,12 @@ namespace Contracts.Dtos.Employee;
 
 public class EmployeeCreateDto : PersonCreateDto, ITenantable
 {
-    public DateTime AdmissionDate { get; set; }
-    public int OrganizationId { get; set; }
+	public DateTime AdmissionDate
+	{
+		get; set;
+	}
+	public int OrganizationId
+	{
+		get; set;
+	}
 }

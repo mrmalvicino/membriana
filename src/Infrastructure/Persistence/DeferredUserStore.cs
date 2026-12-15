@@ -15,22 +15,30 @@ namespace Infrastructure.Persistence;
 /// </remarks>
 public class DeferredUserStore : UserStore<AppUser, IdentityRole, AppDbContext>
 {
-    public DeferredUserStore(AppDbContext context, IdentityErrorDescriber? describer = null)
-        : base(context, describer)
-    {
-        AutoSaveChanges = false;
-    }
+	public DeferredUserStore(AppDbContext context, IdentityErrorDescriber? describer = null)
+		: base(context, describer)
+	{
+		AutoSaveChanges = false;
+	}
 
-    public override Task<IdentityResult> UpdateAsync(AppUser user, CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
+	/// <summary>
+	/// Actualiza el sello de concurrencia sin guardar anticipadamente usuarios recién agregados.
+	/// </summary>
+	/// <remarks>
+	/// Delega las actualizaciones de usuarios existentes en Identity y conserva la persistencia
+	/// diferida de la unidad de trabajo para ambas alternativas.
+	/// </remarks>
+	public override Task<IdentityResult> UpdateAsync(
+		AppUser user, CancellationToken cancellationToken = default)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
 
-        if (Context.Entry(user).State == EntityState.Added)
-        {
-            user.ConcurrencyStamp = Guid.NewGuid().ToString();
-            return Task.FromResult(IdentityResult.Success);
-        }
+		if (Context.Entry(user).State == EntityState.Added)
+		{
+			user.ConcurrencyStamp = Guid.NewGuid().ToString();
+			return Task.FromResult(IdentityResult.Success);
+		}
 
-        return base.UpdateAsync(user, cancellationToken);
-    }
+		return base.UpdateAsync(user, cancellationToken);
+	}
 }

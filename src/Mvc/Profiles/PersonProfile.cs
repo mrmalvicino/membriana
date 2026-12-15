@@ -11,6 +11,7 @@ public class PersonProfile : Profile
 		CreateMap<PersonViewModel, PersonCreateDto>().ReverseMap();
 		CreateMap<PersonReadDto, PersonViewModel>();
 		CreateMap<PersonViewModel, PersonReadDto>();
+
 		CreateMap<PersonViewModel, PersonUpdateDto>()
 			.ForMember(
 				destination => destination.ProfileImageUrl,
@@ -18,6 +19,7 @@ public class PersonProfile : Profile
 					source => source.ProfileImage == null ? null : source.ProfileImage.Url
 				)
 			);
+
 		CreateMap<PersonUpdateDto, PersonViewModel>()
 			.ForMember(
 				destination => destination.ProfileImage,

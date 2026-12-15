@@ -9,13 +9,13 @@ namespace Application.Persistence;
 /// </summary>
 public interface IImagePersistence
 {
-    /// <summary>
-    /// Prepara una imagen para su creación.
-    /// </summary>
-    void StageCreation(Image image);
+	/// <summary>
+	/// Prepara una imagen para su creación.
+	/// </summary>
+	void StageCreation(Image image);
 
-    /// <summary>
-    /// Prepara una imagen para su eliminación.
-    /// </summary>
-    void StageDeletion(Image image);
+	/// <summary>
+	/// Prepara una imagen para su eliminación.
+	/// </summary>
+	void StageDeletion(Image image);
 }

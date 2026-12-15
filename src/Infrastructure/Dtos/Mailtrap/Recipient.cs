@@ -4,6 +4,6 @@ namespace Infrastructure.Dtos.Mailtrap;
 
 public class Recipient
 {
-    [JsonPropertyName("email")]
-    public string EmailAddress { get; set; } = null!;
+	[JsonPropertyName("email")]
+	public string EmailAddress { get; set; } = null!;
 }

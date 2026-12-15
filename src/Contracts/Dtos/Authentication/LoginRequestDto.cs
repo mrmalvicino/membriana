@@ -5,12 +5,12 @@ namespace Contracts.Dtos.Authentication;
 
 public class LoginRequestDto
 {
-    [Required]
-    [EmailAddress]
-    [DefaultValue("admin@mail.com")]
-    public string Email { get; set; } = "admin@mail.com";
+	[Required]
+	[EmailAddress]
+	[DefaultValue("admin@mail.com")]
+	public string Email { get; set; } = "admin@mail.com";
 
-    [Required]
-    [DefaultValue("Password123-")]
-    public string Password { get; set; } = "Password123-";
+	[Required]
+	[DefaultValue("Password123-")]
+	public string Password { get; set; } = "Password123-";
 }

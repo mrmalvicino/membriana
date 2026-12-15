@@ -7,16 +7,16 @@ namespace Infrastructure.Repositories;
 
 public class MemberRepository : BaseRepository<Member>, IMemberRepository
 {
-    public MemberRepository(AppDbContext dbContext) : base(dbContext)
-    {
+	public MemberRepository(AppDbContext dbContext) : base(dbContext)
+	{
 
-    }
+	}
 
-    protected override IQueryable<Member> IncludeRelations(IQueryable<Member> query)
-    {
-        return query
-            .Include(m => m.MembershipPlan)
-            .Include(m => m.User)
-            .Include(m => m.ProfileImage);
-    }
+	protected override IQueryable<Member> IncludeRelations(IQueryable<Member> query)
+	{
+		return query
+			.Include(m => m.MembershipPlan)
+			.Include(m => m.User)
+			.Include(m => m.ProfileImage);
+	}
 }

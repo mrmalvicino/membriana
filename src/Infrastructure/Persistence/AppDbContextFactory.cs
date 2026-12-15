@@ -13,35 +13,35 @@ namespace Infrastructure.Persistence;
 /// </summary>
 /// <remarks>
 /// Esta clase es necesaria para poder modularizar la configuración del <see cref="AppDbContext"/>
-/// mediante archivos de configuración separados (utilizando <see cref="IEntityTypeConfiguration{TEntity}"/>),
-/// instanciando el contexto para poder descubrir y aplicar las configuraciones al generar migraciones.
+/// mediante archivos separados (utilizando <see cref="IEntityTypeConfiguration{TEntity}"/>).
+/// Instancia el contexto para descubrir y aplicar las configuraciones al generar migraciones.
 /// </remarks>
 public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
-    /// <summary>
-    /// Crea una nueva instancia de <see cref="AppDbContext"/> configurada para tiempo de diseño.
-    /// </summary>
-    public AppDbContext CreateDbContext(string[] args)
-    {
-        var basePath = Directory.GetCurrentDirectory();
+	/// <summary>
+	/// Crea una nueva instancia de <see cref="AppDbContext"/> configurada para tiempo de diseño.
+	/// </summary>
+	public AppDbContext CreateDbContext(string[] args)
+	{
+		string basePath = Directory.GetCurrentDirectory();
 
-        var configuration = new ConfigurationBuilder()
-            .SetBasePath(basePath)
-            .AddJsonFile("appsettings.json")
-            .AddJsonFile("appsettings.Development.json", optional: true)
-            .Build();
+		IConfigurationRoot configuration = new ConfigurationBuilder()
+			.SetBasePath(basePath)
+			.AddJsonFile("appsettings.json")
+			.AddJsonFile("appsettings.Development.json", optional: true)
+			.Build();
 
-        var dbConnectionString = configuration.GetConnectionString();
+		string dbConnectionString = configuration.GetConnectionString();
 
-        if (dbConnectionString == null)
-        {
-            throw new InvalidOperationException("No existe el ConnectionString.");
-        }
+		if (dbConnectionString == null)
+		{
+			throw new InvalidOperationException("No existe el ConnectionString.");
+		}
 
-        var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlServer(dbConnectionString)
-            .Options;
+		DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
+			.UseSqlServer(dbConnectionString)
+			.Options;
 
-        return new AppDbContext(options);
-    }
+		return new AppDbContext(options);
+	}
 }

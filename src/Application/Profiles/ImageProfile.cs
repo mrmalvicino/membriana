@@ -6,8 +6,8 @@ namespace Application.Profiles;
 
 public class ImageProfile : Profile
 {
-    public ImageProfile()
-    {
-        CreateMap<Image, ImageReadDto>();
-    }
+	public ImageProfile()
+	{
+		CreateMap<Image, ImageReadDto>();
+	}
 }

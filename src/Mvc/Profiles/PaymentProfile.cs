@@ -6,18 +6,18 @@ namespace Mvc.Profiles;
 
 public class PaymentProfile : Profile
 {
-    public PaymentProfile()
-    {
-        #region Create
-        CreateMap<PaymentViewModel, PaymentCreateDto>().ReverseMap();
-        #endregion
+	public PaymentProfile()
+	{
+		#region Creación
+		CreateMap<PaymentViewModel, PaymentCreateDto>().ReverseMap();
+		#endregion
 
-        #region Read
-        CreateMap<PaymentReadDto, PaymentViewModel>().ReverseMap();
-        #endregion
+		#region Lectura
+		CreateMap<PaymentReadDto, PaymentViewModel>().ReverseMap();
+		#endregion
 
-        #region Update
-        CreateMap<PaymentViewModel, PaymentUpdateDto>().ReverseMap();
-        #endregion
-    }
+		#region Actualización
+		CreateMap<PaymentViewModel, PaymentUpdateDto>().ReverseMap();
+		#endregion
+	}
 }

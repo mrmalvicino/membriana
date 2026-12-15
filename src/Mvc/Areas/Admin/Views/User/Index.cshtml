@@ -1,50 +1,51 @@
 @model IEnumerable<UserViewModel>
 
 @{
-    ViewData["Title"] = "Usuarios";
+  ViewData["Title"] = "Usuarios";
 }
 
 <h1>Usuarios</h1>
 <p>Gestioná los usuarios de tu organización.</p>
 
-@if (TempData["UserInviteMessage"] is string inviteMessage && !string.IsNullOrWhiteSpace(inviteMessage))
+@if (TempData["UserInviteMessage"] is string inviteMessage &&
+  !string.IsNullOrWhiteSpace(inviteMessage))
 {
-    var alertClass = TempData["UserInviteIsSuccess"] is bool isSuccess && isSuccess
-        ? "alert-success"
-        : "alert-danger";
+  string alertClass = TempData["UserInviteIsSuccess"] is bool isSuccess && isSuccess
+    ? "alert-success"
+    : "alert-danger";
 
-    <div class="alert @alertClass">@inviteMessage</div>
+  <div class="alert @alertClass">@inviteMessage</div>
 }
 
 <div class="mb-3 d-flex gap-2">
-    <a asp-action="CreateUserForMember" class="btn btn-primary">Crear usuario para socio</a>
-    <a asp-action="CreateUserForEmployee" class="btn btn-primary">Crear usuario para empleado</a>
+  <a asp-action="CreateUserForMember" class="btn btn-primary">Crear usuario para socio</a>
+  <a asp-action="CreateUserForEmployee" class="btn btn-primary">Crear usuario para empleado</a>
 </div>
 
 <table class="table">
-    <thead>
-        <tr>
-            <th>@Html.DisplayNameFor(model => model.ReferenceCode)</th>
-            <th>@Html.DisplayNameFor(model => model.LinkedPersonName)</th>
-            <th>@Html.DisplayNameFor(model => model.LinkedPersonType)</th>
-            <th>@Html.DisplayNameFor(model => model.Role)</th>
-            <th>@Html.DisplayNameFor(model => model.EmailConfirmed)</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@Html.DisplayFor(modelItem => item.ReferenceCode)</td>
-                <td>@(item.LinkedPersonName ?? "-")</td>
-                <td>@(item.LinkedPersonType ?? "-")</td>
-                <td>@Html.DisplayFor(modelItem => item.Role)</td>
-                <td>@Html.DisplayFor(modelItem => item.EmailConfirmed)</td>
-                <td>
-                    <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
-                </td>
-            </tr>
-        }
-    </tbody>
+  <thead>
+    <tr>
+      <th>@Html.DisplayNameFor(model => model.ReferenceCode)</th>
+      <th>@Html.DisplayNameFor(model => model.LinkedPersonName)</th>
+      <th>@Html.DisplayNameFor(model => model.LinkedPersonType)</th>
+      <th>@Html.DisplayNameFor(model => model.Role)</th>
+      <th>@Html.DisplayNameFor(model => model.EmailConfirmed)</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (UserViewModel item in Model)
+    {
+      <tr>
+        <td>@Html.DisplayFor(modelItem => item.ReferenceCode)</td>
+        <td>@(item.LinkedPersonName ?? "-")</td>
+        <td>@(item.LinkedPersonType ?? "-")</td>
+        <td>@Html.DisplayFor(modelItem => item.Role)</td>
+        <td>@Html.DisplayFor(modelItem => item.EmailConfirmed)</td>
+        <td>
+          <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+        </td>
+      </tr>
+    }
+  </tbody>
 </table>

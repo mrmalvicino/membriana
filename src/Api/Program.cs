@@ -7,6 +7,7 @@ using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using Serilog;
 using Serilog.Sinks.MSSqlServer;
 using System.Collections.ObjectModel;
@@ -21,213 +22,223 @@ namespace Api;
 /// </summary>
 public class Program
 {
-    public static void Main(string[] args)
-    {
-        var builder = WebApplication.CreateBuilder(args);
+	/// <summary>
+	/// Configura los servicios y ejecuta la canalización HTTP de la API.
+	/// </summary>
+	/// <param name="args">Argumentos de línea de comandos.</param>
+	public static void Main(string[] args)
+	{
+		WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-        #region Configuration
+		#region Configuración
 
-        var dbConnectionString = builder.Configuration.GetConnectionString();
+		string dbConnectionString = builder.Configuration.GetConnectionString();
 
-        if (dbConnectionString == null)
-        {
-            throw new InvalidOperationException("No existe el ConnectionString.");
-        }
+		if (dbConnectionString == null)
+		{
+			throw new InvalidOperationException("No existe el ConnectionString.");
+		}
 
-        var jwtSettings = builder.Configuration.GetSection("Jwt");
-        var signingKey = jwtSettings["Key"];
+		IConfigurationSection jwtSettings = builder.Configuration.GetSection("Jwt");
+		string? signingKey = jwtSettings["Key"];
 
-        if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingKey) < 32)
-        {
-            throw new InvalidOperationException("Configure Jwt:Key con una clave de al menos 32 bytes mediante un proveedor de secretos.");
-        }
+		if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingKey) < 32)
+		{
+			throw new InvalidOperationException(
+				"Configure Jwt:Key con una clave de al menos 32 bytes " +
+				"mediante un proveedor de secretos.");
+		}
 
-        if (string.IsNullOrWhiteSpace(jwtSettings["Issuer"]) || string.IsNullOrWhiteSpace(jwtSettings["Audience"]))
-        {
-            throw new InvalidOperationException("Configure Jwt:Issuer y Jwt:Audience con los mismos valores que MVC.");
-        }
+		if (string.IsNullOrWhiteSpace(jwtSettings["Issuer"]) ||
+			string.IsNullOrWhiteSpace(jwtSettings["Audience"]))
+		{
+			throw new InvalidOperationException(
+				"Configure Jwt:Issuer y Jwt:Audience con los mismos valores que MVC.");
+		}
 
-        if (jwtSettings.GetValue<int>("ExpireMinutes") <= 0)
-        {
-            throw new InvalidOperationException("Jwt:ExpireMinutes debe ser mayor que cero.");
-        }
+		if (jwtSettings.GetValue<int>("ExpireMinutes") <= 0)
+		{
+			throw new InvalidOperationException("Jwt:ExpireMinutes debe ser mayor que cero.");
+		}
 
-        var key = Encoding.UTF8.GetBytes(signingKey);
+		byte[] key = Encoding.UTF8.GetBytes(signingKey);
 
-        #endregion
+		#endregion
 
-        #region Logging
+		#region Registro de eventos
 
-        var columnOptions = new ColumnOptions
-        {
-            AdditionalColumns = new Collection<SqlColumn>
-            {
-                new()
-                {
-                    ColumnName = "LogSource",
-                    DataType = SqlDbType.NVarChar,
-                    DataLength = 64
-                }
-            }
-        };
+		ColumnOptions columnOptions = new ColumnOptions
+		{
+			AdditionalColumns = new Collection<SqlColumn>
+			{
+				new()
+				{
+					ColumnName = "LogSource",
+					DataType = SqlDbType.NVarChar,
+					DataLength = 64
+				}
+			}
+		};
 
-        builder.Host.UseSerilog((context, services, configuration) =>
-        {
-            configuration
-                .Enrich.WithProperty("LogSource", "Serilog")
-                .WriteTo.Console()
-                .WriteTo.MSSqlServer(
-                    connectionString: dbConnectionString,
-                    sinkOptions: new MSSqlServerSinkOptions
-                    {
-                        TableName = "Logs",
-                        AutoCreateSqlTable = true
-                    },
-                    columnOptions: columnOptions
-                );
-        });
+		builder.Host.UseSerilog((context, services, configuration) =>
+		{
+			configuration
+				.Enrich.WithProperty("LogSource", "Serilog")
+				.WriteTo.Console()
+				.WriteTo.MSSqlServer(
+					connectionString: dbConnectionString,
+					sinkOptions: new MSSqlServerSinkOptions
+					{
+						TableName = "Logs",
+						AutoCreateSqlTable = true
+					},
+					columnOptions: columnOptions
+				);
+		});
 
-        #endregion
+		#endregion
 
-        #region Dependency Injection
+		#region Inyección de dependencias
 
-        builder.Services.AddSingleton<Serilog.ILogger>(_ => Log.Logger);
-        builder.Services.AddInfrastructure(dbConnectionString);
-        builder.Services.AddScoped<TenancyQueryFilter>();
-        builder.Services.AddScoped(typeof(TenancyRouteFilter<,>));
+		builder.Services.AddSingleton<Serilog.ILogger>(_ => Log.Logger);
+		builder.Services.AddInfrastructure(dbConnectionString);
+		builder.Services.AddScoped<TenancyQueryFilter>();
+		builder.Services.AddScoped(typeof(TenancyRouteFilter<,>));
 
-        builder.Services.Configure<MembrianaSettingsDto>(
-            builder.Configuration.GetSection("Membriana")
-        );
+		builder.Services.Configure<MembrianaSettingsDto>(
+			builder.Configuration.GetSection("Membriana")
+		);
 
-        builder.Services.Configure<MailtrapSettingsDto>(
-            builder.Configuration.GetSection("Mailtrap")
-        );
+		builder.Services.Configure<MailtrapSettingsDto>(
+			builder.Configuration.GetSection("Mailtrap")
+		);
 
-        #endregion
+		#endregion
 
-        #region Identity
+		#region Identidad
 
-        builder.Services
-            .AddIdentity<AppUser, IdentityRole>()
-            .AddEntityFrameworkStores<AppDbContext>()
-            .AddUserStore<DeferredUserStore>()
-            .AddDefaultTokenProviders();
+		builder.Services
+			.AddIdentity<AppUser, IdentityRole>()
+			.AddEntityFrameworkStores<AppDbContext>()
+			.AddUserStore<DeferredUserStore>()
+			.AddDefaultTokenProviders();
 
-        #endregion
+		#endregion
 
-        #region Authentication - JWT Bearer
+		#region Autenticación - JWT Bearer
 
-        builder.Services
-            .AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
-            .AddJwtBearer(options =>
-            {
-                options.RequireHttpsMetadata = true;
-                options.SaveToken = true;
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidIssuer = jwtSettings["Issuer"],
+		builder.Services
+			.AddAuthentication(options =>
+			{
+				options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+				options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+			})
+			.AddJwtBearer(options =>
+			{
+				options.RequireHttpsMetadata = true;
+				options.SaveToken = true;
 
-                    ValidateAudience = true,
-                    ValidAudience = jwtSettings["Audience"],
+				options.TokenValidationParameters = new TokenValidationParameters
+				{
+					ValidateIssuer = true,
+					ValidIssuer = jwtSettings["Issuer"],
 
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(key),
+					ValidateAudience = true,
+					ValidAudience = jwtSettings["Audience"],
 
-                    ValidateLifetime = true,
-                    ClockSkew = TimeSpan.Zero
-                };
-            });
+					ValidateIssuerSigningKey = true,
+					IssuerSigningKey = new SymmetricSecurityKey(key),
 
-        #endregion
+					ValidateLifetime = true,
+					ClockSkew = TimeSpan.Zero
+				};
+			});
 
-        #region Authorization - Policies
+		#endregion
 
-        builder.Services.AddAuthorization(AuthorizationPolicies.Configure);
+		#region Autorización - Políticas
 
-        #endregion
+		builder.Services.AddAuthorization(AuthorizationPolicies.Configure);
 
-        #region CORS
+		#endregion
 
-        builder.Services.AddCors(options =>
-        {
-            options.AddPolicy("AllowMvc", policy =>
-            {
-                policy.WithOrigins("https://localhost:5001")
-                      .AllowAnyHeader()
-                      .AllowAnyMethod();
-            });
-        });
+		#region CORS
 
-        #endregion
+		builder.Services.AddCors(options =>
+		{
+			options.AddPolicy("AllowMvc", policy =>
+			{
+				policy.WithOrigins("https://localhost:5001")
+					  .AllowAnyHeader()
+					  .AllowAnyMethod();
+			});
+		});
 
-        #region MVC
+		#endregion
 
-        builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-        builder.Services.AddControllers();
-        builder.Services.AddEndpointsApiExplorer();
+		#region MVC
 
-        builder.Services.AddSwaggerGen(options =>
-        {
-            options.SwaggerDoc("v1",
-                new()
-                {
-                    Title = "Membriana API",
-                    Version = "v1"
-                }
-            );
+		builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+		builder.Services.AddControllers();
+		builder.Services.AddEndpointsApiExplorer();
 
-            var jwtSecurityScheme = new Microsoft.OpenApi.Models.OpenApiSecurityScheme
-            {
-                Scheme = "bearer",
-                BearerFormat = "JWT",
-                Name = "Authorization",
-                In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-                Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
-                Description = "Introduce tu token JWT como: Bearer {token}",
-                Reference = new Microsoft.OpenApi.Models.OpenApiReference
-                {
-                    Id = JwtBearerDefaults.AuthenticationScheme,
-                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme
-                }
-            };
+		builder.Services.AddSwaggerGen(options =>
+		{
+			options.SwaggerDoc("v1",
+				new()
+				{
+					Title = "Membriana API",
+					Version = "v1"
+				}
+			);
 
-            options.AddSecurityDefinition(jwtSecurityScheme.Reference.Id, jwtSecurityScheme);
+			OpenApiSecurityScheme jwtSecurityScheme =
+				new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+				{
+					Scheme = "bearer",
+					BearerFormat = "JWT",
+					Name = "Authorization",
+					In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+					Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+					Description = "Introduce tu token JWT como: Bearer {token}",
+					Reference = new Microsoft.OpenApi.Models.OpenApiReference
+					{
+						Id = JwtBearerDefaults.AuthenticationScheme,
+						Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme
+					}
+				};
 
-            options.AddSecurityRequirement(
-                new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
-                {
-                    { jwtSecurityScheme, Array.Empty<string>() }
-                }
-            );
-        });
+			options.AddSecurityDefinition(jwtSecurityScheme.Reference.Id, jwtSecurityScheme);
 
-        #endregion
+			options.AddSecurityRequirement(
+				new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+				{
+					{ jwtSecurityScheme, Array.Empty<string>() }
+				}
+			);
+		});
 
-        var app = builder.Build();
+		#endregion
 
-        #region Middleware Pipeline
+		WebApplication app = builder.Build();
 
-        if (app.Environment.IsDevelopment())
-        {
-            app.UseSwagger();
-            app.UseSwaggerUI();
-        }
+		#region Canalización de solicitudes
 
-        app.UseSerilogRequestLogging();
-        app.UseHttpsRedirection();
-        app.UseCors("AllowMvc");
-        app.UseAuthentication();
-        app.UseAuthorization();
-        app.MapControllers();
+		if (app.Environment.IsDevelopment())
+		{
+			app.UseSwagger();
+			app.UseSwaggerUI();
+		}
 
-        #endregion
+		app.UseSerilogRequestLogging();
+		app.UseHttpsRedirection();
+		app.UseCors("AllowMvc");
+		app.UseAuthentication();
+		app.UseAuthorization();
+		app.MapControllers();
 
-        app.Run();
-    }
+		#endregion
+
+		app.Run();
+	}
 }

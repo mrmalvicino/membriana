@@ -12,48 +12,69 @@ namespace Domain.Entities;
 /// </summary>
 public class MemberStatusEvent : IIdentifiable, ITenantable, IAuditable, IReferenceable
 {
-    #region Id
-    public int Id { get; set; }
-    #endregion
+	#region Id
+	public int Id
+	{
+		get; set;
+	}
+	#endregion
 
-    #region ReferenceCode
-    [Required]
-    public string ReferenceCode { get; set; } = GenerateReferenceCode();
-    #endregion
+	#region ReferenceCode
+	[Required]
+	public string ReferenceCode { get; set; } = GenerateReferenceCode();
+	#endregion
 
-    #region Member
-    public int MemberId { get; set; }
-    public Member Member { get; set; } = null!;
-    #endregion
+	#region Member
+	public int MemberId
+	{
+		get; set;
+	}
+	public Member Member { get; set; } = null!;
+	#endregion
 
-    #region Organization
-    public int OrganizationId { get; set; }
-    public Organization Organization { get; set; } = null!;
-    #endregion
+	#region Organization
+	public int OrganizationId
+	{
+		get; set;
+	}
+	public Organization Organization { get; set; } = null!;
+	#endregion
 
-    #region PreviousStatus
-    public MemberStatus? PreviousStatus { get; set; }
-    #endregion
+	#region PreviousStatus
+	public MemberStatus? PreviousStatus
+	{
+		get; set;
+	}
+	#endregion
 
-    #region NewStatus
-    public MemberStatus NewStatus { get; set; }
-    #endregion
+	#region NewStatus
+	public MemberStatus NewStatus
+	{
+		get; set;
+	}
+	#endregion
 
-    #region ChangedAtDateTime
-    public DateTime ChangedAtDateTime { get; set; }
-    #endregion
+	#region ChangedAtDateTime
+	public DateTime ChangedAtDateTime
+	{
+		get; set;
+	}
+	#endregion
 
-    #region ChangedByUser
-    public string ChangedByUserId { get; set; } = null!;
-    public AppUser ChangedByUser { get; set; } = null!;
-    #endregion
+	#region ChangedByUser
+	public string ChangedByUserId { get; set; } = null!;
+	public AppUser ChangedByUser { get; set; } = null!;
+	#endregion
 
-    #region Details
-    public string? Details { get; set; }
-    #endregion
+	#region Details
+	public string? Details
+	{
+		get; set;
+	}
+	#endregion
 
-    private static string GenerateReferenceCode()
-    {
-        return $"MSE-{Guid.NewGuid():N}".ToUpperInvariant();
-    }
+	private static string GenerateReferenceCode()
+	{
+		return $"MSE-{Guid.NewGuid():N}".ToUpperInvariant();
+	}
 }

@@ -12,11 +12,11 @@ namespace Mvc.Exceptions;
 /// </remarks>
 public sealed class BusinessRuleException : Exception
 {
-    /// <summary>
-    /// Constructor principal.
-    /// </summary>
-    public BusinessRuleException(string message) : base(message)
-    {
+	/// <summary>
+	/// Constructor principal.
+	/// </summary>
+	public BusinessRuleException(string message) : base(message)
+	{
 
-    }
+	}
 }

@@ -6,10 +6,10 @@ namespace Application.Profiles;
 
 public class MembershipPlanProfile : Profile
 {
-    public MembershipPlanProfile()
-    {
-        CreateMap<MembershipPlanCreateDto, MembershipPlan>();
-        CreateMap<MembershipPlan, MembershipPlanReadDto>();
-        CreateMap<MembershipPlanUpdateDto, MembershipPlan>();
-    }
+	public MembershipPlanProfile()
+	{
+		CreateMap<MembershipPlanCreateDto, MembershipPlan>();
+		CreateMap<MembershipPlan, MembershipPlanReadDto>();
+		CreateMap<MembershipPlanUpdateDto, MembershipPlan>();
+	}
 }

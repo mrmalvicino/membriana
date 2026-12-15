@@ -11,5 +11,8 @@ namespace Contracts.Interfaces;
 /// </remarks>
 public interface ITenantable
 {
-    int OrganizationId { get; set; }
+	int OrganizationId
+	{
+		get; set;
+	}
 }

@@ -5,5 +5,8 @@ namespace Domain.Interfaces;
 /// </summary>
 public interface IReferenceable
 {
-    string ReferenceCode { get; set; }
+	string ReferenceCode
+	{
+		get; set;
+	}
 }

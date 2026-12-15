@@ -10,6 +10,7 @@ public class PersonProfile : Profile
 	{
 		CreateMap<PersonCreateDto, Person>();
 		CreateMap<Person, PersonReadDto>();
+
 		CreateMap<PersonUpdateDto, Person>()
 			.ForMember(dest => dest.ProfileImageId, opt => opt.Ignore())
 			.ForMember(dest => dest.ProfileImage, opt => opt.Ignore());

@@ -4,9 +4,9 @@ namespace Mvc.Clients.Interfaces;
 
 public interface IEmployeeClient
 {
-    Task<List<EmployeeViewModel>> GetAllAsync(int organizationId);
-    Task<EmployeeViewModel?> GetByIdAsync(int id);
-    Task<EmployeeViewModel?> CreateAsync(EmployeeViewModel employee);
-    Task<EmployeeViewModel?> UpdateAsync(EmployeeViewModel employee);
-    Task DeleteAsync(int id);
+	Task<List<EmployeeViewModel>> GetAllAsync(int organizationId);
+	Task<EmployeeViewModel?> GetByIdAsync(int id);
+	Task<EmployeeViewModel?> CreateAsync(EmployeeViewModel employee);
+	Task<EmployeeViewModel?> UpdateAsync(EmployeeViewModel employee);
+	Task DeleteAsync(int id);
 }

@@ -7,6 +7,6 @@ namespace Application.Repositories;
 /// </summary>
 public interface IPaymentRepository : IBaseRepository<Payment>
 {
-    Task<decimal> GetMonthlyIncomeAsync(int organizationId, int year, int month);
-    Task<List<Payment>> GetAllByMemberIdAsync(int memberId);
+	Task<decimal> GetMonthlyIncomeAsync(int organizationId, int year, int month);
+	Task<List<Payment>> GetAllByMemberIdAsync(int memberId);
 }

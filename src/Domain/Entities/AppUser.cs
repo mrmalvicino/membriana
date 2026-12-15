@@ -12,29 +12,38 @@ namespace Domain.Entities;
 /// </summary>
 public class AppUser : IdentityUser, ITenantable, IReferenceable
 {
-    #region ReferenceCode
-    [Display(Name = "Código")]
-    [Required]
-    public string ReferenceCode { get; set; } = GenerateReferenceCode();
-    #endregion
+	#region ReferenceCode
+	[Display(Name = "Código")]
+	[Required]
+	public string ReferenceCode { get; set; } = GenerateReferenceCode();
+	#endregion
 
-    #region Organization
-    [Required]
-    public int OrganizationId { get; set; }
-    [ValidateNever]
-    public virtual Organization Organization { get; set; } = null!;
-    #endregion
+	#region Organization
+	[Required]
+	public int OrganizationId
+	{
+		get; set;
+	}
+	[ValidateNever]
+	public virtual Organization Organization { get; set; } = null!;
+	#endregion
 
-    #region Employee
-    public virtual Employee? Employee { get; set; }
-    #endregion
+	#region Employee
+	public virtual Employee? Employee
+	{
+		get; set;
+	}
+	#endregion
 
-    #region Member
-    public virtual Member? Member { get; set; }
-    #endregion
+	#region Member
+	public virtual Member? Member
+	{
+		get; set;
+	}
+	#endregion
 
-    private static string GenerateReferenceCode()
-    {
-        return $"USR-{Guid.NewGuid():N}".ToUpperInvariant();
-    }
+	private static string GenerateReferenceCode()
+	{
+		return $"USR-{Guid.NewGuid():N}".ToUpperInvariant();
+	}
 }

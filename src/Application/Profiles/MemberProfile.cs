@@ -6,26 +6,26 @@ namespace Application.Profiles;
 
 public class MemberProfile : PersonProfile
 {
-    public MemberProfile()
-    {
-        CreateMap<MemberCreateDto, Member>()
-            .IncludeBase<PersonCreateDto, Person>()
-            .ForMember(
-                dest => dest.MembershipPlanId,
-                opt => opt.MapFrom(src => src.MembershipPlanId)
-            )
-            .ForMember(dest => dest.MembershipPlan, opt => opt.Ignore());
+	public MemberProfile()
+	{
+		CreateMap<MemberCreateDto, Member>()
+			.IncludeBase<PersonCreateDto, Person>()
+			.ForMember(
+				dest => dest.MembershipPlanId,
+				opt => opt.MapFrom(src => src.MembershipPlanId)
+			)
+			.ForMember(dest => dest.MembershipPlan, opt => opt.Ignore());
 
-        CreateMap<Member, MemberReadDto>()
-            .IncludeBase<Person, PersonReadDto>();
+		CreateMap<Member, MemberReadDto>()
+			.IncludeBase<Person, PersonReadDto>();
 
 		CreateMap<MemberUpdateDto, Member>()
 			.IncludeBase<PersonUpdateDto, Person>()
 			.ForMember(dest => dest.OrganizationId, opt => opt.Ignore())
 			.ForMember(
-                dest => dest.MembershipPlanId,
-                opt => opt.MapFrom(src => src.MembershipPlanId)
-            )
-            .ForMember(dest => dest.MembershipPlan, opt => opt.Ignore());
-    }
+				dest => dest.MembershipPlanId,
+				opt => opt.MapFrom(src => src.MembershipPlanId)
+			)
+			.ForMember(dest => dest.MembershipPlan, opt => opt.Ignore());
+	}
 }

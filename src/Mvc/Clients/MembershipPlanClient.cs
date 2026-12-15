@@ -8,93 +8,108 @@ namespace Mvc.Clients;
 
 public class MembershipPlanClient : IMembershipPlanClient
 {
-    private readonly string _apiBaseUrl;
-    private readonly HttpClient _httpClient;
-    private readonly IMapper _mapper;
+	private readonly string _apiBaseUrl;
+	private readonly HttpClient _httpClient;
+	private readonly IMapper _mapper;
 
-    public MembershipPlanClient(
-        IConfiguration configuration,
-        HttpClient httpClient,
-        IMapper mapper
-    )
-    {
-        _apiBaseUrl = configuration.GetValue<string>("ApiBaseUrl");
-        _httpClient = httpClient;
-        _mapper = mapper;
-    }
+	public MembershipPlanClient(
+		IConfiguration configuration,
+		HttpClient httpClient,
+		IMapper mapper
+	)
+	{
+		_apiBaseUrl = configuration.GetValue<string>("ApiBaseUrl");
+		_httpClient = httpClient;
+		_mapper = mapper;
+	}
 
-    public async Task<List<MembershipPlanViewModel>> GetAllAsync(int organizationId)
-    {
-        var url = $"{_apiBaseUrl}api/membershipplans?organizationId={organizationId}";
-        var response = await _httpClient.GetAsync(url);
-        await ApiErrorResponseHandler.EnsureSuccessAsync(response, "No se pudo obtener la lista de planes de membresía.");
-        var dtos = await response.Content.ReadFromJsonAsync<List<MembershipPlanReadDto>>() ?? new();
-        return _mapper.Map<List<MembershipPlanViewModel>>(dtos);
-    }
+	public async Task<List<MembershipPlanViewModel>> GetAllAsync(int organizationId)
+	{
+		string url = $"{_apiBaseUrl}api/membershipplans?organizationId={organizationId}";
+		HttpResponseMessage response = await _httpClient.GetAsync(url);
 
-    public async Task<MembershipPlanViewModel?> GetByIdAsync(int id)
-    {
-        var url = $"{_apiBaseUrl}api/membershipplans/{id}";
-        var response = await _httpClient.GetAsync(url);
+		await ApiErrorResponseHandler.EnsureSuccessAsync(
+			response, "No se pudo obtener la lista de planes de membresía.");
 
-        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-        {
-            return null;
-        }
+		List<MembershipPlanReadDto> dtos =
+			await response.Content.ReadFromJsonAsync<List<MembershipPlanReadDto>>() ?? new();
 
-        await ApiErrorResponseHandler.EnsureSuccessAsync(response, "No se pudo obtener el plan de membresía.");
+		return _mapper.Map<List<MembershipPlanViewModel>>(dtos);
+	}
 
-        var dto = await response.Content.ReadFromJsonAsync<MembershipPlanReadDto>();
+	public async Task<MembershipPlanViewModel?> GetByIdAsync(int id)
+	{
+		string url = $"{_apiBaseUrl}api/membershipplans/{id}";
+		HttpResponseMessage response = await _httpClient.GetAsync(url);
 
-        if (dto == null)
-        {
-            throw new InvalidOperationException("La API devolvió una respuesta vacía al obtener el plan de membresía.");
-        }
+		if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+		{
+			return null;
+		}
 
-        return _mapper.Map<MembershipPlanViewModel>(dto);
-    }
+		await ApiErrorResponseHandler.EnsureSuccessAsync(
+			response, "No se pudo obtener el plan de membresía.");
 
-    public async Task<MembershipPlanViewModel?> CreateAsync(MembershipPlanViewModel viewModel)
-    {
-        var createDto = _mapper.Map<MembershipPlanCreateDto>(viewModel);
-        var url = $"{_apiBaseUrl}api/membershipplans";
-        var response = await _httpClient.PostAsJsonAsync(url, createDto);
+		MembershipPlanReadDto? dto =
+			await response.Content.ReadFromJsonAsync<MembershipPlanReadDto>();
 
-        await ApiErrorResponseHandler.EnsureSuccessAsync(response, "No se pudo crear el plan de membresía.");
+		if (dto == null)
+		{
+			throw new InvalidOperationException(
+				"La API devolvió una respuesta vacía al obtener el plan de membresía.");
+		}
 
-        var readDto = await response.Content.ReadFromJsonAsync<MembershipPlanReadDto>();
+		return _mapper.Map<MembershipPlanViewModel>(dto);
+	}
 
-        if (readDto == null)
-        {
-            throw new InvalidOperationException("La API devolvió una respuesta vacía al crear el plan de membresía.");
-        }
+	public async Task<MembershipPlanViewModel?> CreateAsync(MembershipPlanViewModel viewModel)
+	{
+		MembershipPlanCreateDto createDto = _mapper.Map<MembershipPlanCreateDto>(viewModel);
+		string url = $"{_apiBaseUrl}api/membershipplans";
+		HttpResponseMessage response = await _httpClient.PostAsJsonAsync(url, createDto);
 
-        return _mapper.Map<MembershipPlanViewModel>(readDto);
-    }
+		await ApiErrorResponseHandler.EnsureSuccessAsync(
+			response, "No se pudo crear el plan de membresía.");
 
-    public async Task<MembershipPlanViewModel?> UpdateAsync(MembershipPlanViewModel viewModel)
-    {
-        var updateDto = _mapper.Map<MembershipPlanUpdateDto>(viewModel);
-        var url = $"{_apiBaseUrl}api/membershipplans/{viewModel.Id}";
-        var response = await _httpClient.PutAsJsonAsync(url, updateDto);
+		MembershipPlanReadDto? readDto =
+			await response.Content.ReadFromJsonAsync<MembershipPlanReadDto>();
 
-        await ApiErrorResponseHandler.EnsureSuccessAsync(response, "No se pudo actualizar el plan de membresía.");
+		if (readDto == null)
+		{
+			throw new InvalidOperationException(
+				"La API devolvió una respuesta vacía al crear el plan de membresía.");
+		}
 
-        var readDto = await response.Content.ReadFromJsonAsync<MembershipPlanReadDto>();
+		return _mapper.Map<MembershipPlanViewModel>(readDto);
+	}
 
-        if (readDto == null)
-        {
-            throw new InvalidOperationException("La API devolvió una respuesta vacía al actualizar el plan de membresía.");
-        }
+	public async Task<MembershipPlanViewModel?> UpdateAsync(MembershipPlanViewModel viewModel)
+	{
+		MembershipPlanUpdateDto updateDto = _mapper.Map<MembershipPlanUpdateDto>(viewModel);
+		string url = $"{_apiBaseUrl}api/membershipplans/{viewModel.Id}";
+		HttpResponseMessage response = await _httpClient.PutAsJsonAsync(url, updateDto);
 
-        return _mapper.Map<MembershipPlanViewModel>(readDto);
-    }
+		await ApiErrorResponseHandler.EnsureSuccessAsync(
+			response, "No se pudo actualizar el plan de membresía.");
 
-    public async Task DeleteAsync(int id)
-    {
-        var url = $"{_apiBaseUrl}api/membershipplans/{id}";
-        var response = await _httpClient.DeleteAsync(url);
+		MembershipPlanReadDto? readDto =
+			await response.Content.ReadFromJsonAsync<MembershipPlanReadDto>();
 
-        await ApiErrorResponseHandler.EnsureSuccessAsync(response, "No se pudo eliminar el plan de membresía.");
-    }
+		if (readDto == null)
+		{
+			throw new InvalidOperationException(
+				"La API devolvió una respuesta vacía al actualizar el plan de membresía.");
+		}
+
+		return _mapper.Map<MembershipPlanViewModel>(readDto);
+	}
+
+	public async Task DeleteAsync(int id)
+	{
+		string url = $"{_apiBaseUrl}api/membershipplans/{id}";
+		HttpResponseMessage response = await _httpClient.DeleteAsync(url);
+
+		await ApiErrorResponseHandler.EnsureSuccessAsync(
+			response, "No se pudo eliminar el plan de membresía.");
+	}
 }

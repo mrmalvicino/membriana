@@ -8,9 +8,12 @@ namespace Domain.Entities;
 /// </summary>
 public class Image : IIdentifiable
 {
-    #region Id
-    public int Id { get; set; }
-    #endregion
+	#region Id
+	public int Id
+	{
+		get; set;
+	}
+	#endregion
 
 	#region Url
 	[Required]

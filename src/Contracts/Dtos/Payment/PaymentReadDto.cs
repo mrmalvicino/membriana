@@ -8,11 +8,26 @@ namespace Contracts.Dtos.Payment;
 /// </summary>
 public class PaymentReadDto : IIdentifiable
 {
-    public int Id { get; set; }
-    public string ReferenceCode { get; set; } = null!;
-    public bool Active { get; set; }
-    public DateTime DateTime { get; set; }
-    public decimal Amount { get; set; }
-    public virtual MemberReadDto Member { get; set; } = null!;
-    public int OrganizationId { get; set; }
+	public int Id
+	{
+		get; set;
+	}
+	public string ReferenceCode { get; set; } = null!;
+	public bool Active
+	{
+		get; set;
+	}
+	public DateTime DateTime
+	{
+		get; set;
+	}
+	public decimal Amount
+	{
+		get; set;
+	}
+	public virtual MemberReadDto Member { get; set; } = null!;
+	public int OrganizationId
+	{
+		get; set;
+	}
 }

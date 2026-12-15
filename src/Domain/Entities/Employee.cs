@@ -10,22 +10,31 @@ namespace Domain.Entities;
 /// </summary>
 public class Employee : Person, IIdentifiable, ITenantable
 {
-    #region AdmissionDate
-    [Display(Name = "Fecha de admisión")]
-    [Required]
-    public DateTime AdmissionDate { get; set; } = DateTime.Now;
-    #endregion
+	#region AdmissionDate
+	[Display(Name = "Fecha de admisión")]
+	[Required]
+	public DateTime AdmissionDate { get; set; } = DateTime.Now;
+	#endregion
 
-    #region Organization
-    [Required]
-    public int OrganizationId { get; set; }
-    [ValidateNever]
-    public virtual Organization Organization { get; set; } = null!;
-    #endregion
+	#region Organization
+	[Required]
+	public int OrganizationId
+	{
+		get; set;
+	}
+	[ValidateNever]
+	public virtual Organization Organization { get; set; } = null!;
+	#endregion
 
-    #region User
-    public string? UserId { get; set; }
-    [ForeignKey("UserId")]
-    public virtual AppUser? User { get; set; }
-    #endregion
+	#region User
+	public string? UserId
+	{
+		get; set;
+	}
+	[ForeignKey("UserId")]
+	public virtual AppUser? User
+	{
+		get; set;
+	}
+	#endregion
 }

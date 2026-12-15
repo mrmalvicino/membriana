@@ -4,15 +4,18 @@ namespace Infrastructure.Dtos.Mailtrap;
 
 public class EmailRequest<T>
 {
-    [JsonPropertyName("from")]
-    public Sender From { get; set; } = null!;
+	[JsonPropertyName("from")]
+	public Sender From { get; set; } = null!;
 
-    [JsonPropertyName("to")]
-    public List<Recipient> To { get; set; } = null!;
+	[JsonPropertyName("to")]
+	public List<Recipient> To { get; set; } = null!;
 
-    [JsonPropertyName("template_uuid")]
-    public string TemplateUuid { get; set; } = null!;
+	[JsonPropertyName("template_uuid")]
+	public string TemplateUuid { get; set; } = null!;
 
-    [JsonPropertyName("template_variables")]
-    public T? TemplateVariables { get; set; }
+	[JsonPropertyName("template_variables")]
+	public T? TemplateVariables
+	{
+		get; set;
+	}
 }

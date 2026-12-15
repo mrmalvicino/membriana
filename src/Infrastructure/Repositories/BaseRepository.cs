@@ -11,118 +11,118 @@ namespace Infrastructure.Repositories;
 /// </summary>
 public abstract class BaseRepository<T> : IBaseRepository<T> where T : class, IIdentifiable
 {
-    protected readonly AppDbContext _dbContext;
-    protected readonly DbSet<T> _dbSet;
+	protected readonly AppDbContext _dbContext;
+	protected readonly DbSet<T> _dbSet;
 
-    /// <summary>
-    /// Constructor principal.
-    /// </summary>
-    public BaseRepository(AppDbContext dbContext)
-    {
-        _dbContext = dbContext;
-        _dbSet = dbContext.Set<T>();
-    }
+	/// <summary>
+	/// Constructor principal.
+	/// </summary>
+	public BaseRepository(AppDbContext dbContext)
+	{
+		_dbContext = dbContext;
+		_dbSet = dbContext.Set<T>();
+	}
 
-    /// <summary>
-    /// Obtiene todas las entidades de todas las organizaciones.
-    /// </summary>
-    public async Task<IEnumerable<T>> GetAllAsync()
-    {
-        return await _dbSet.ToListAsync();
-    }
+	/// <summary>
+	/// Obtiene todas las entidades de todas las organizaciones.
+	/// </summary>
+	public async Task<IEnumerable<T>> GetAllAsync()
+	{
+		return await _dbSet.ToListAsync();
+	}
 
-    /// <summary>
-    /// Obtiene todas las entidades de una organización.
-    /// </summary>
-    public virtual async Task<IEnumerable<T>> GetAllAsync(int organizationId)
-    {
-        var query = _dbSet
-            .Where(e => EF.Property<int>(e, "OrganizationId") == organizationId);
+	/// <summary>
+	/// Obtiene todas las entidades de una organización.
+	/// </summary>
+	public virtual async Task<IEnumerable<T>> GetAllAsync(int organizationId)
+	{
+		IQueryable<T> query = _dbSet
+			.Where(e => EF.Property<int>(e, "OrganizationId") == organizationId);
 
-        query = IncludeRelations(query);
+		query = IncludeRelations(query);
 
-        return await query.ToListAsync();
-    }
+		return await query.ToListAsync();
+	}
 
-    /// <summary>
-    /// Obtiene una entidad de una organización.
-    /// </summary>
-    public virtual async Task<T?> GetByIdAsync(int id)
-    {
-        var query = _dbSet.AsQueryable();
-        query = IncludeRelations(query);
-        return await query.FirstOrDefaultAsync(e => e.Id == id);
-    }
+	/// <summary>
+	/// Obtiene una entidad de una organización.
+	/// </summary>
+	public virtual async Task<T?> GetByIdAsync(int id)
+	{
+		IQueryable<T> query = _dbSet.AsQueryable();
+		query = IncludeRelations(query);
+		return await query.FirstOrDefaultAsync(e => e.Id == id);
+	}
 
-    /// <summary>
-    /// Prepara el alta de una entidad sin persistirla ni recargarla.
-    /// </summary>
-    public async Task<T> AddAsync(T entity)
-    {
-        await _dbSet.AddAsync(entity);
-        return entity;
-    }
+	/// <summary>
+	/// Prepara el alta de una entidad sin persistirla ni recargarla.
+	/// </summary>
+	public async Task<T> AddAsync(T entity)
+	{
+		await _dbSet.AddAsync(entity);
+		return entity;
+	}
 
-    /// <summary>
-    /// Prepara la modificación de una entidad sin persistirla.
-    /// </summary>
-    public async Task<T> UpdateAsync(T entity)
-    {
-        if (entity == null)
-        {
-            throw new ArgumentNullException(nameof(entity));
-        }
+	/// <summary>
+	/// Prepara la modificación de una entidad sin persistirla.
+	/// </summary>
+	public async Task<T> UpdateAsync(T entity)
+	{
+		if (entity == null)
+		{
+			throw new ArgumentNullException(nameof(entity));
+		}
 
-        var existingEntity = await _dbSet.FindAsync(entity.Id);
+		T? existingEntity = await _dbSet.FindAsync(entity.Id);
 
-        if (existingEntity == null)
-        {
-            throw new KeyNotFoundException("Categoria no encontrada.");
-        }
+		if (existingEntity == null)
+		{
+			throw new KeyNotFoundException("Categoria no encontrada.");
+		}
 
-        if (existingEntity is IReferenceable existingReferenceable &&
-            entity is IReferenceable incomingReferenceable)
-        {
-            incomingReferenceable.ReferenceCode = existingReferenceable.ReferenceCode;
-        }
+		if (existingEntity is IReferenceable existingReferenceable &&
+			entity is IReferenceable incomingReferenceable)
+		{
+			incomingReferenceable.ReferenceCode = existingReferenceable.ReferenceCode;
+		}
 
-        if (!ReferenceEquals(existingEntity, entity))
-        {
-            _dbContext.Entry(existingEntity).CurrentValues.SetValues(entity);
-        }
+		if (!ReferenceEquals(existingEntity, entity))
+		{
+			_dbContext.Entry(existingEntity).CurrentValues.SetValues(entity);
+		}
 
-        _dbContext.Entry(existingEntity).State = EntityState.Modified;
-        _dbContext.ChangeTracker.DetectChanges();
+		_dbContext.Entry(existingEntity).State = EntityState.Modified;
+		_dbContext.ChangeTracker.DetectChanges();
 
-        return existingEntity;
-    }
+		return existingEntity;
+	}
 
-    /// <summary>
-    /// Prepara la eliminación de una entidad sin persistirla.
-    /// </summary>
-    public async Task<bool> DeleteAsync(int id)
-    {
-        var entity = await _dbSet.FindAsync(id);
+	/// <summary>
+	/// Prepara la eliminación de una entidad sin persistirla.
+	/// </summary>
+	public async Task<bool> DeleteAsync(int id)
+	{
+		T? entity = await _dbSet.FindAsync(id);
 
-        if (entity == null)
-        {
-            return false;
-        }
+		if (entity == null)
+		{
+			return false;
+		}
 
-        _dbSet.Remove(entity);
-        return true;
-    }
+		_dbSet.Remove(entity);
+		return true;
+	}
 
-    /// <summary>
-    /// Método virtual para incluir entidades compuestas mediante Eager Loading.
-    /// </summary>
-    /// <remarks>
-    /// Los repositorios derivados deben sobrescribir este método para especificar qué
-    /// propiedades de navegación deben ser cargadas junto con la entidad principal.
-    /// Por defecto, no incluye ninguna relación (retorna la consulta sin modificaciones).
-    /// </remarks>
-    protected virtual IQueryable<T> IncludeRelations(IQueryable<T> query)
-    {
-        return query;
-    }
+	/// <summary>
+	/// Método virtual para incluir entidades compuestas mediante Eager Loading.
+	/// </summary>
+	/// <remarks>
+	/// Los repositorios derivados deben sobrescribir este método para especificar qué
+	/// propiedades de navegación deben ser cargadas junto con la entidad principal.
+	/// Por defecto, no incluye ninguna relación (retorna la consulta sin modificaciones).
+	/// </remarks>
+	protected virtual IQueryable<T> IncludeRelations(IQueryable<T> query)
+	{
+		return query;
+	}
 }

@@ -1,84 +1,89 @@
+@{
+  const string navbarClasses = "navbar navbar-expand-lg navbar-light bg-white " +
+    "border-bottom box-shadow mb-3 navbar--admin";
+}
+
 <header>
-    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-3 navbar--admin">
-        <div class="container-fluid">
-            <a class="navbar-brand"
-                   asp-area=""
-                   asp-controller="Home"
-                   asp-action="Index">
-                Membriana
+  <nav class="@navbarClasses">
+    <div class="container-fluid">
+      <a class="navbar-brand"
+         asp-area=""
+         asp-controller="Home"
+         asp-action="Index">
+        Membriana
+      </a>
+
+      <button class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#admin-navbar"
+          aria-controls="admin-navbar"
+          aria-expanded="false"
+          aria-label="Abrir navegación">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="navbar-collapse collapse d-lg-flex" id="admin-navbar">
+        <ul class="navbar-nav flex-grow-1 align-items-lg-center">
+
+          <li class="nav-item">
+            <a class="nav-link text-dark"
+               asp-area="Admin"
+               asp-controller="Dashboard"
+               asp-action="Index">
+              Inicio
             </a>
+          </li>
 
-            <button class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#admin-navbar"
-                    aria-controls="admin-navbar"
-                    aria-expanded="false"
-                    aria-label="Abrir navegación">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+          <li class="nav-item">
+            <a class="nav-link text-dark"
+               asp-area="Admin"
+               asp-controller="MembershipPlan"
+               asp-action="Index">
+              Membresías
+            </a>
+          </li>
 
-            <div class="navbar-collapse collapse d-lg-flex" id="admin-navbar">
-                <ul class="navbar-nav flex-grow-1 align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link text-dark"
+               asp-area="Admin"
+               asp-controller="Member"
+               asp-action="Index">
+              Socios
+            </a>
+          </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link text-dark"
-                               asp-area="Admin"
-                               asp-controller="Dashboard"
-                               asp-action="Index">
-                            Inicio
-                        </a>
-                    </li>
+          <li class="nav-item">
+            <a class="nav-link text-dark"
+               asp-area="Admin"
+               asp-controller="Employee"
+               asp-action="Index">
+              Empleados
+            </a>
+          </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link text-dark"
-                               asp-area="Admin"
-                               asp-controller="MembershipPlan"
-                               asp-action="Index">
-                            Membresías
-                        </a>
-                    </li>
+          <li class="nav-item">
+            <a class="nav-link text-dark"
+               asp-area="Admin"
+               asp-controller="User"
+               asp-action="Index">
+              Usuarios
+            </a>
+          </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link text-dark"
-                               asp-area="Admin"
-                               asp-controller="Member"
-                               asp-action="Index">
-                            Socios
-                        </a>
-                    </li>
+          <li class="nav-item">
+            <a class="nav-link text-dark"
+               asp-area="Admin"
+               asp-controller="Payment"
+               asp-action="Index">
+              Pagos
+            </a>
+          </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link text-dark"
-                               asp-area="Admin"
-                               asp-controller="Employee"
-                               asp-action="Index">
-                            Empleados
-                        </a>
-                    </li>
+          @await Component.InvokeAsync("UserMenu")
 
-                    <li class="nav-item">
-                        <a class="nav-link text-dark"
-                               asp-area="Admin"
-                               asp-controller="User"
-                               asp-action="Index">
-                            Usuarios
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link text-dark"
-                               asp-area="Admin"
-                               asp-controller="Payment"
-                               asp-action="Index">
-                            Pagos
-                        </a>
-                    </li>
-
-					@await Component.InvokeAsync("UserMenu")
-
-                </ul>
-            </div>
-        </div>
-    </nav>
+        </ul>
+      </div>
+    </div>
+  </nav>
 </header>

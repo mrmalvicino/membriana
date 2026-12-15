@@ -5,6 +5,6 @@ namespace Application.Services;
 
 public interface IMemberService
 {
-    Task<Member> AddAsync(Member member);
-    Task<Member> UpdateAsync(Member member, MemberStatus previousStatus);
+	Task<Member> AddAsync(Member member);
+	Task<Member> UpdateAsync(Member member, MemberStatus previousStatus);
 }

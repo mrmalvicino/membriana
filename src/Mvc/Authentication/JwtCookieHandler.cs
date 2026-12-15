@@ -6,41 +6,42 @@ namespace Mvc.Authentication;
 
 public class JwtCookieHandler : DelegatingHandler
 {
-    private readonly IHttpContextAccessor _httpContextAccessor;
+	private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public JwtCookieHandler(IHttpContextAccessor httpContextAccessor)
-    {
-        _httpContextAccessor = httpContextAccessor;
-    }
+	public JwtCookieHandler(IHttpContextAccessor httpContextAccessor)
+	{
+		_httpContextAccessor = httpContextAccessor;
+	}
 
-    protected override async Task<HttpResponseMessage> SendAsync(
-        HttpRequestMessage request,
-        CancellationToken cancellationToken
-    )
-    {
-        var context = _httpContextAccessor.HttpContext;
+	protected override async Task<HttpResponseMessage> SendAsync(
+		HttpRequestMessage request,
+		CancellationToken cancellationToken
+	)
+	{
+		HttpContext? context = _httpContextAccessor.HttpContext;
 
-        if (context?.User.Identity?.IsAuthenticated != true)
-        {
-            throw new ApiAuthorizationException(HttpStatusCode.Unauthorized);
-        }
+		if (context?.User.Identity?.IsAuthenticated != true)
+		{
+			throw new ApiAuthorizationException(HttpStatusCode.Unauthorized);
+		}
 
-        var token = context.Request.Cookies["jwt"];
+		string? token = context.Request.Cookies["jwt"];
 
-        if (!string.IsNullOrWhiteSpace(token))
-        {
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        }
+		if (!string.IsNullOrWhiteSpace(token))
+		{
+			request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+		}
 
-        var response = await base.SendAsync(request, cancellationToken);
+		HttpResponseMessage response = await base.SendAsync(request, cancellationToken);
 
-        if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden)
-        {
-            var statusCode = response.StatusCode;
-            response.Dispose();
-            throw new ApiAuthorizationException(statusCode);
-        }
+		if (response.StatusCode == HttpStatusCode.Unauthorized ||
+			response.StatusCode == HttpStatusCode.Forbidden)
+		{
+			HttpStatusCode statusCode = response.StatusCode;
+			response.Dispose();
+			throw new ApiAuthorizationException(statusCode);
+		}
 
-        return response;
-    }
+		return response;
+	}
 }

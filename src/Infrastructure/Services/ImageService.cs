@@ -19,7 +19,7 @@ public class ImageService : IImageService
 	/// <inheritdoc />
 	public void ApplyProfileImage(Person person, string? imageUrl)
 	{
-		var normalizedUrl = string.IsNullOrWhiteSpace(imageUrl)
+		string? normalizedUrl = string.IsNullOrWhiteSpace(imageUrl)
 			? null
 			: imageUrl.Trim();
 
@@ -31,7 +31,7 @@ public class ImageService : IImageService
 
 		if (person.ProfileImage == null)
 		{
-			var profileImage = new Image
+			Image profileImage = new Image
 			{
 				Url = normalizedUrl
 			};
@@ -47,7 +47,7 @@ public class ImageService : IImageService
 	/// <inheritdoc />
 	public void RemoveProfileImage(Person person)
 	{
-		var profileImage = person.ProfileImage;
+		Image? profileImage = person.ProfileImage;
 
 		if (profileImage == null)
 		{
