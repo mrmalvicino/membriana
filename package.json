@@ -1,0 +1,17 @@
+{
+  "name": "membriana-code-style",
+  "private": true,
+  "scripts": {
+    "format:files": "node tools/format-files.mjs --write",
+    "check:files": "node tools/format-files.mjs",
+    "check:style": "node tools/check-csharp.mjs --style",
+    "check:csharp": "node tools/check-csharp.mjs",
+    "check": "npm run check:csharp && npm run check:style && npm run check:files"
+  },
+  "devDependencies": {
+    "jsonc-parser": "3.3.1",
+    "typescript": "5.9.3",
+    "vscode-css-languageservice": "6.3.10",
+    "vscode-languageserver-textdocument": "1.0.12"
+  }
+}

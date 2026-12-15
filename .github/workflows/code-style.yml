@@ -1,0 +1,31 @@
+name: Estándares de código
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  code-style:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: dotnet restore src/Membriana.sln
+      - run: >-
+          dotnet build src/Membriana.sln --no-restore
+          -p:GenerateDocumentationFile=true -p:NoWarn=CS1591
+          -warnaserror:CS1570,CS1572,CS1573,CS1574,CS1584
+      - run: npm run check:csharp
+      - run: npm run check:style
+      - run: npm run check:files
