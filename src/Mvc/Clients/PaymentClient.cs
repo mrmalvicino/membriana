@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Contracts.Dtos.Payment;
 using Mvc.Clients.Helpers;
 using Mvc.Clients.Interfaces;

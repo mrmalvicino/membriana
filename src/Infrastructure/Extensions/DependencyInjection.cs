@@ -1,4 +1,4 @@
-﻿using Application.Persistence;
+using Application.Persistence;
 using Application.Repositories;
 using Application.Services;
 using Infrastructure.Persistence;

@@ -1,4 +1,4 @@
-﻿using Contracts.Enums;
+using Contracts.Enums;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 

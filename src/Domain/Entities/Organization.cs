@@ -1,4 +1,4 @@
-﻿using Contracts.Interfaces;
+using Contracts.Interfaces;
 using Domain.Interfaces;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;

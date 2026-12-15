@@ -1,4 +1,4 @@
-﻿namespace Domain.Enums;
+namespace Domain.Enums;
 
 /// <summary>
 /// Tipos de planes de precios disponibles.

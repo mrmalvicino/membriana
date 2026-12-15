@@ -1,4 +1,4 @@
-﻿namespace Mvc.ViewModels;
+namespace Mvc.ViewModels;
 
 public class ResendConfirmationViewModel
 {

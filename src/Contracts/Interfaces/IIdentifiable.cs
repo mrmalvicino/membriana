@@ -1,4 +1,4 @@
-﻿namespace Contracts.Interfaces;
+namespace Contracts.Interfaces;
 
 /// <summary>
 /// Define un contrato para aquellas entidades que deben poseer un ID inequívoco.

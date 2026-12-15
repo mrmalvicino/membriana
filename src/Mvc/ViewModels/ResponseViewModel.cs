@@ -1,4 +1,4 @@
-﻿namespace Mvc.ViewModels;
+namespace Mvc.ViewModels;
 
 /// <summary>
 /// Representa el resultado de una operación realizada desde la interfaz de usuario.

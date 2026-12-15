@@ -1,4 +1,4 @@
-﻿namespace Mvc.Areas.Admin.ViewModels;
+namespace Mvc.Areas.Admin.ViewModels;
 
 public class DashboardViewModel
 {

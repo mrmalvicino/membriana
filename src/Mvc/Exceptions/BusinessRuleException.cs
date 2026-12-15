@@ -1,4 +1,4 @@
-﻿namespace Mvc.Exceptions;
+namespace Mvc.Exceptions;
 
 /// <summary>
 /// Representa una excepción de regla de negocio en la capa MVC.

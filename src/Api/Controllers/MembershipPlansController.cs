@@ -1,4 +1,4 @@
-﻿using Api.Authentication;
+using Api.Authentication;
 using Api.Filters;
 using Contracts.Dtos.MembershipPlan;
 using Application.Repositories;

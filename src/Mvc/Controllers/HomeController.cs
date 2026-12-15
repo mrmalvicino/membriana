@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Mvc.Controllers;
 
 /// <summary>
-/// Controlador principal para las p·ginas p˙blicas de la aplicaciÛn.
+/// Controlador principal para las p√°ginas p√∫blicas de la aplicaci√≥n.
 /// </summary>
 public class HomeController : Controller
 {
@@ -16,7 +16,7 @@ public class HomeController : Controller
     }
 
     /// <summary>
-    /// Muestra la p·gina de licencia del software.
+    /// Muestra la p√°gina de licencia del software.
     /// </summary>
     public IActionResult License()
     {
@@ -24,7 +24,7 @@ public class HomeController : Controller
     }
 
     /// <summary>
-    /// Muestra la p·gina de polÌticas de privacidad.
+    /// Muestra la p√°gina de pol√≠ticas de privacidad.
     /// </summary>
     public IActionResult Privacy()
     {
@@ -32,7 +32,7 @@ public class HomeController : Controller
     }
 
     /// <summary>
-    /// Muestra la p·gina de tÈrminos y condiciones de uso.
+    /// Muestra la p√°gina de t√©rminos y condiciones de uso.
     /// </summary>
     public IActionResult Terms()
     {

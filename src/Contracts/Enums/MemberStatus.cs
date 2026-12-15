@@ -1,4 +1,4 @@
-﻿namespace Contracts.Enums;
+namespace Contracts.Enums;
 
 /// <summary>
 /// Representa el estado actual de un socio dentro de la organización.

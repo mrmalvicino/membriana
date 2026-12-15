@@ -1,4 +1,4 @@
-﻿using Contracts.Dtos.Authentication;
+using Contracts.Dtos.Authentication;
 using Contracts.Dtos.User;
 using Mvc.Areas.Admin.ViewModels;
 

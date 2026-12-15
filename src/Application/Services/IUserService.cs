@@ -1,4 +1,4 @@
-﻿using Contracts.Dtos.Authentication;
+using Contracts.Dtos.Authentication;
 using Contracts.Dtos.User;
 using Domain.Entities;
 using System.IdentityModel.Tokens.Jwt;

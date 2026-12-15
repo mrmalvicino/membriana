@@ -1,4 +1,4 @@
-﻿using Contracts.Dtos.Person;
+using Contracts.Dtos.Person;
 using Contracts.Interfaces;
 
 namespace Contracts.Dtos.Employee;

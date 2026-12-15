@@ -1,4 +1,4 @@
-﻿namespace Infrastructure.Dtos.Settings;
+namespace Infrastructure.Dtos.Settings;
 
 /// <summary>
 /// DTO que contiene la configuración necesaria para interactuar con la API de Mailtrap.

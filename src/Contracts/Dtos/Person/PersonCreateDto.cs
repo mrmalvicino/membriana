@@ -1,4 +1,4 @@
-﻿namespace Contracts.Dtos.Person;
+namespace Contracts.Dtos.Person;
 
 public class PersonCreateDto
 {

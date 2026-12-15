@@ -1,4 +1,4 @@
-﻿using Contracts.Interfaces;
+using Contracts.Interfaces;
 
 namespace Application.Repositories;
 

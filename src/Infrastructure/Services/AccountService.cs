@@ -1,4 +1,4 @@
-﻿using Application.Repositories;
+using Application.Repositories;
 using Application.Services;
 using Domain.Entities;
 using Infrastructure.Dtos.Settings;

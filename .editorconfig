@@ -1,0 +1,40 @@
+# Convenciones de Membriana; Git define la representación del índice.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+# Archivos administrados por .NET y Visual Studio en Windows.
+[*.{cs,cshtml,razor,csproj,fsproj,vbproj,sln,props,targets,resx,config,pubxml}]
+end_of_line = crlf
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+# Formatos multiplataforma con indentación propia.
+[*.{json,jsonc,yml,yaml,html,htm}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+indent_style = space
+indent_size = 4
+
+# No reformatear ni recodificar las dependencias distribuidas por terceros.
+[src/Mvc/wwwroot/lib/**]
+charset = unset
+end_of_line = unset
+indent_style = unset
+indent_size = unset
+tab_width = unset
+
+[*.{ico,png,jpg,jpeg,gif,webp,woff,woff2,ttf,eot,pdf,zip}]
+charset = unset
+end_of_line = unset
+indent_style = unset
+indent_size = unset
+tab_width = unset

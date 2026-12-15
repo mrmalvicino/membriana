@@ -1,4 +1,4 @@
-﻿using Contracts.Dtos.Image;
+using Contracts.Dtos.Image;
 using Contracts.Interfaces;
 
 namespace Contracts.Dtos.Person;

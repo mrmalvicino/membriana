@@ -1,4 +1,4 @@
-﻿using Application.Services;
+using Application.Services;
 using Infrastructure.Dtos.Mailtrap;
 using Infrastructure.Dtos.Settings;
 using Microsoft.Extensions.Options;

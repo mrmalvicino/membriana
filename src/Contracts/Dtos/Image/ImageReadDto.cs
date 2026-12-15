@@ -1,4 +1,4 @@
-﻿namespace Contracts.Dtos.Image;
+namespace Contracts.Dtos.Image;
 
 public class ImageReadDto
 {

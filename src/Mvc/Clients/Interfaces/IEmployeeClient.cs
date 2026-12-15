@@ -1,4 +1,4 @@
-﻿using Mvc.Areas.Admin.ViewModels;
+using Mvc.Areas.Admin.ViewModels;
 
 namespace Mvc.Clients.Interfaces;
 

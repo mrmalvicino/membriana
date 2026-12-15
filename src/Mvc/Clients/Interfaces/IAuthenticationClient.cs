@@ -1,4 +1,4 @@
-﻿using Contracts.Dtos.Authentication;
+using Contracts.Dtos.Authentication;
 using Mvc.ViewModels;
 
 namespace Mvc.Clients.Interfaces;

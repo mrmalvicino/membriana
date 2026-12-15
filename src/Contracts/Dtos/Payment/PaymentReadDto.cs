@@ -1,4 +1,4 @@
-﻿using Contracts.Dtos.Member;
+using Contracts.Dtos.Member;
 using Contracts.Interfaces;
 
 namespace Contracts.Dtos.Payment;

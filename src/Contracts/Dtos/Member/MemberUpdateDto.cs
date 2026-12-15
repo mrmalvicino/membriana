@@ -1,4 +1,4 @@
-﻿using Contracts.Dtos.Person;
+using Contracts.Dtos.Person;
 using MemberStatusEnum = Contracts.Enums.MemberStatus;
 
 namespace Contracts.Dtos.Member;

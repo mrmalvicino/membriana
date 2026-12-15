@@ -1,4 +1,4 @@
-﻿namespace Contracts.Dtos.Authentication;
+namespace Contracts.Dtos.Authentication;
 
 public class LoginResponseDto
 {

@@ -1,4 +1,4 @@
-﻿namespace Contracts.Enums;
+namespace Contracts.Enums;
 
 /// <summary>
 /// Roles de usuario disponibles en la aplicación.

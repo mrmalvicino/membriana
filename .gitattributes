@@ -1,0 +1,33 @@
+# Texto normalizado a LF en el índice; LF por defecto en el árbol de trabajo.
+* text=auto eol=lf
+
+# Archivos administrados por .NET y Visual Studio en Windows.
+*.cs text eol=crlf
+*.cshtml text eol=crlf
+*.razor text eol=crlf
+*.csproj text eol=crlf
+*.fsproj text eol=crlf
+*.vbproj text eol=crlf
+*.sln text eol=crlf
+*.props text eol=crlf
+*.targets text eol=crlf
+*.resx text eol=crlf
+*.config text eol=crlf
+*.pubxml text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Conservar los bytes originales de bibliotecas de terceros y archivos binarios.
+src/Mvc/wwwroot/lib/** -text !eol
+*.ico binary !eol
+*.png binary !eol
+*.jpg binary !eol
+*.jpeg binary !eol
+*.gif binary !eol
+*.webp binary !eol
+*.woff binary !eol
+*.woff2 binary !eol
+*.ttf binary !eol
+*.eot binary !eol
+*.pdf binary !eol
+*.zip binary !eol
