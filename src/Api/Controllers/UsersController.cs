@@ -5,6 +5,7 @@ using Contracts.Dtos.Authentication;
 using Contracts.Dtos.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Api.Controllers;
 
@@ -70,6 +71,19 @@ public class UsersController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return Conflict(ErrorResponseFactory.Create(ex.Message));
+        }
+        catch (ApplicationException ex)
+        {
+            return StatusCode(
+                StatusCodes.Status502BadGateway,
+                ErrorResponseFactory.Create(ex.Message)
+            );
+        }
+        catch (DbUpdateException ex) when (
+            DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)
+        )
+        {
+            return Conflict(ErrorResponseFactory.Create(message));
         }
     }
 
@@ -145,7 +159,9 @@ public class UsersController : ControllerBase
 
         try
         {
-            return Ok(await _userManagementService.CreateUserForMemberAsync(memberId, organizationId));
+            return Ok(
+                await _userManagementService.CreateUserForMemberAsync(memberId, organizationId)
+            );
         }
         catch (KeyNotFoundException ex)
         {
@@ -169,7 +185,9 @@ public class UsersController : ControllerBase
 
         try
         {
-            return Ok(await _userManagementService.CreateUserForEmployeeAsync(employeeId, organizationId));
+            return Ok(
+                await _userManagementService.CreateUserForEmployeeAsync(employeeId, organizationId)
+            );
         }
         catch (KeyNotFoundException ex)
         {

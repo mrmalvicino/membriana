@@ -2,8 +2,10 @@
 using Application.Services;
 using Domain.Entities;
 using Infrastructure.Dtos.Settings;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace Infrastructure.Services;
@@ -32,17 +34,29 @@ public class AccountService : IAccountService
     }
 
     /// <summary>
-    /// Reenvía el enlace de confirmación de cuenta sin incluir credenciales.
+    /// Envía el enlace de confirmación de cuenta sin incluir credenciales.
     /// </summary>
     public async Task SendConfirmationAsync(AppUser user)
     {
-        var details = await GetConfirmationDetailsAsync(user);
+        try
+        {
+            var details = await GetConfirmationDetailsAsync(user);
 
-        await _emailService.SendConfirmationEmailAsync(
-            details.UserEmail,
-            details.OrganizationName,
-            details.ConfirmationLink
-        );
+            await _emailService.SendConfirmationEmailAsync(
+                details.UserEmail,
+                details.OrganizationName,
+                details.ConfirmationLink
+            );
+        }
+        catch (Exception ex)
+        {
+            throw new ApplicationException(
+                "Los cambios se guardaron, pero no se pudo enviar la confirmación "
+                    + "al nuevo email. La cuenta sigue sin confirmar. "
+                    + "Podés reenviar el enlace desde la pantalla de ingreso.",
+                ex
+            );
+        }
     }
 
     /// <summary>
@@ -73,6 +87,85 @@ public class AccountService : IAccountService
             details.ConfirmationLink,
             temporaryPassword
         );
+    }
+
+    /// <summary>
+    /// Sincroniza el email de la persona con su cuenta y deja pendiente su confirmación.
+    /// Devuelve true únicamente cuando se modifica el email de la cuenta vinculada.
+    /// </summary>
+    public async Task<bool> SetEmailAsync(Person person)
+    {
+        string? email = person.Email?.Trim();
+
+        if (string.IsNullOrWhiteSpace(email) || !new EmailAddressAttribute().IsValid(email))
+        {
+            throw new ArgumentException("El email no tiene un formato válido.");
+        }
+
+        person.Email = email;
+        string? userId;
+        int organizationId;
+
+        if (person is Member member)
+        {
+            userId = member.UserId;
+            organizationId = member.OrganizationId;
+        }
+        else if (person is Employee employee)
+        {
+            userId = employee.UserId;
+            organizationId = employee.OrganizationId;
+        }
+        else
+        {
+            throw new InvalidOperationException(
+                "El tipo de persona no admite una cuenta vinculada."
+            );
+        }
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return false;
+        }
+
+        AppUser? user = await _identityService.FindById(userId);
+
+        if (user == null || user.OrganizationId != organizationId)
+        {
+            throw new KeyNotFoundException("No se encontró la cuenta vinculada a la persona.");
+        }
+
+        if (string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        AppUser? existingUser = await _identityService.FindByEmail(email);
+
+        if (existingUser != null && existingUser.Id != user.Id)
+        {
+            throw new InvalidOperationException("El email ya pertenece a otra cuenta.");
+        }
+
+        IdentityResult emailResult = await _identityService.SetEmail(user, email);
+
+        if (!emailResult.Succeeded)
+        {
+            throw new ArgumentException(
+                string.Join(", ", emailResult.Errors.Select(error => error.Description))
+            );
+        }
+
+        IdentityResult userNameResult = await _identityService.SetUserName(user, email);
+
+        if (!userNameResult.Succeeded)
+        {
+            throw new ArgumentException(
+                string.Join(", ", userNameResult.Errors.Select(error => error.Description))
+            );
+        }
+
+        return true;
     }
 
     private async Task<(

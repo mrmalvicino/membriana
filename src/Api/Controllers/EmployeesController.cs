@@ -23,6 +23,7 @@ public class EmployeesController : BaseController<
 {
     private readonly IEmployeeRepository _repository;
     private readonly IImageService _imageService;
+    private readonly IAccountService _accountService;
 
     /// <summary>
     /// Constructor principal.
@@ -31,12 +32,14 @@ public class EmployeesController : BaseController<
         IEmployeeRepository repository,
         IUnitOfWork unitOfWork,
         IImageService imageService,
+        IAccountService accountService,
         IUserService userService,
         IMapper mapper
     ) : base(repository, unitOfWork, userService, mapper)
     {
         _repository = repository;
         _imageService = imageService;
+        _accountService = accountService;
     }
 
     [ServiceFilter(typeof(TenancyRouteFilter<Employee, IEmployeeRepository>))]
@@ -71,9 +74,38 @@ public class EmployeesController : BaseController<
         try
         {
             var updated = await _repository.UpdateAsync(entity);
+            bool emailChanged = await _accountService.SetEmailAsync(updated);
             await _unitOfWork.SaveChangesAsync();
+
+            if (emailChanged)
+            {
+                await _accountService.SendConfirmationAsync(updated.User!);
+            }
+
             var readDto = _mapper.Map<EmployeeReadDto>(updated);
             return Ok(readDto);
+        }
+        catch (ArgumentException ex)
+        {
+            _unitOfWork.DiscardChanges();
+            return BadRequest(ErrorResponseFactory.Create(ex.Message));
+        }
+        catch (InvalidOperationException ex)
+        {
+            _unitOfWork.DiscardChanges();
+            return Conflict(ErrorResponseFactory.Create(ex.Message));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _unitOfWork.DiscardChanges();
+            return NotFound(ErrorResponseFactory.Create(ex.Message));
+        }
+        catch (ApplicationException ex)
+        {
+            return StatusCode(
+                StatusCodes.Status502BadGateway,
+                ErrorResponseFactory.Create(ex.Message)
+            );
         }
         catch (DbUpdateException ex) when (
             DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)

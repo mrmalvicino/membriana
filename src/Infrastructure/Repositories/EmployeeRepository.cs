@@ -15,6 +15,7 @@ public class EmployeeRepository : BaseRepository<Employee>, IEmployeeRepository
     protected override IQueryable<Employee> IncludeRelations(IQueryable<Employee> query)
     {
         return query
+            .Include(m => m.User)
             .Include(m => m.ProfileImage);
     }
 }

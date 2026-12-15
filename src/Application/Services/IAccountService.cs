@@ -22,4 +22,11 @@ public interface IAccountService
     /// creado desde el backoffice.
     /// </summary>
     Task SendUserWelcomeAsync(AppUser user, string temporaryPassword);
+
+    /// <summary>
+    /// Prepara el cambio de email de la cuenta vinculada sin persistirlo.
+    /// Devuelve true si cambió el email, o false si no cambió
+    /// o la persona no tiene una cuenta vinculada.
+    /// </summary>
+    Task<bool> SetEmailAsync(Person person);
 }

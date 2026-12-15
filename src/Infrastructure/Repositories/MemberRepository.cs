@@ -16,6 +16,7 @@ public class MemberRepository : BaseRepository<Member>, IMemberRepository
     {
         return query
             .Include(m => m.MembershipPlan)
+            .Include(m => m.User)
             .Include(m => m.ProfileImage);
     }
 }

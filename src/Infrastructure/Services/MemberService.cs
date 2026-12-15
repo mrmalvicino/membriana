@@ -10,16 +10,19 @@ public class MemberService : IMemberService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IUserService _userService;
     private readonly IBusinessLogger _businessLogger;
+    private readonly IAccountService _accountService;
 
     public MemberService(
         IUnitOfWork unitOfWork,
         IUserService userService,
-        IBusinessLogger businessLogger
+        IBusinessLogger businessLogger,
+        IAccountService accountService
     )
     {
         _unitOfWork = unitOfWork;
         _userService = userService;
         _businessLogger = businessLogger;
+        _accountService = accountService;
     }
 
     public async Task<Member> AddAsync(Member member)
@@ -52,7 +55,8 @@ public class MemberService : IMemberService
             );
 
             await _unitOfWork.SaveChangesAsync();
-            createdMember = await _unitOfWork.MemberRepository.GetByIdAsync(createdMember.Id) ?? createdMember;
+            createdMember =
+                await _unitOfWork.MemberRepository.GetByIdAsync(createdMember.Id) ?? createdMember;
 
             _businessLogger.LogMemberStatusEventCreated(
                 createdMemberStatusEvent,
@@ -80,9 +84,13 @@ public class MemberService : IMemberService
             throw new KeyNotFoundException("Socio no encontrado.");
         }
 
+        Member updatedMember;
+        bool emailChanged;
+
         try
         {
-            var updatedMember = await _unitOfWork.MemberRepository.UpdateAsync(member);
+            updatedMember = await _unitOfWork.MemberRepository.UpdateAsync(member);
+            emailChanged = await _accountService.SetEmailAsync(updatedMember);
 
             var organizationReferenceCode =
                 await _unitOfWork.OrganizationRepository
@@ -113,13 +121,18 @@ public class MemberService : IMemberService
                 loggedUser,
                 organizationReferenceCode
             );
-
-            return await _unitOfWork.MemberRepository.GetByIdAsync(updatedMember.Id) ?? updatedMember;
         }
         catch
         {
             _unitOfWork.DiscardChanges();
             throw;
         }
+
+        if (emailChanged)
+        {
+            await _accountService.SendConfirmationAsync(updatedMember.User!);
+        }
+
+        return await _unitOfWork.MemberRepository.GetByIdAsync(updatedMember.Id) ?? updatedMember;
     }
 }

@@ -67,7 +67,7 @@ public class ProfileController : Controller
 
         try
         {
-            await _userClient.UpdateUserProfileAsync(
+            var updatedProfile = await _userClient.UpdateUserProfileAsync(
                 new UserProfileUpdateDto
                 {
                     Name = profileViewModel.Name,
@@ -80,6 +80,14 @@ public class ProfileController : Controller
             );
 
             TempData["ProfileSuccess"] = "Tus datos se actualizaron correctamente.";
+
+            if (!updatedProfile.EmailConfirmed)
+            {
+                TempData["ProfileSuccess"] =
+                    "Tus datos se actualizaron. El email está pendiente de confirmación. "
+                    + "Revisá tu correo y confirmá la dirección antes de volver a iniciar sesión.";
+            }
+
             return RedirectToAction(nameof(Index));
         }
         catch (Exception ex) when (ex is not ApiAuthorizationException)

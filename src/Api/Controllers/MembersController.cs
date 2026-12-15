@@ -84,7 +84,9 @@ public class MembersController : BaseController<
     }
 
     [Authorize(Policy = AuthorizationPolicies.Employee)]
-    public override async Task<ActionResult<MemberReadDto>> Create([FromBody] MemberCreateDto createDto)
+    public override async Task<ActionResult<MemberReadDto>> Create(
+        [FromBody] MemberCreateDto createDto
+    )
     {
         int userOrgId = await _userService.GetOrganizationIdAsync();
 
@@ -92,7 +94,9 @@ public class MembersController : BaseController<
         {
             return StatusCode(
                 StatusCodes.Status403Forbidden,
-                ErrorResponseFactory.Create("No tenés permisos para crear recursos en otra organización.")
+                ErrorResponseFactory.Create(
+                    "No tenés permisos para crear recursos en otra organización."
+                )
             );
         }
 
@@ -105,7 +109,9 @@ public class MembersController : BaseController<
 
             return CreatedAtAction(nameof(Get), new { id = readDto.Id }, readDto);
         }
-        catch (DbUpdateException ex) when (DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message))
+        catch (DbUpdateException ex) when (
+            DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)
+        )
         {
             return Conflict(ErrorResponseFactory.Create(message));
         }
@@ -120,7 +126,9 @@ public class MembersController : BaseController<
     {
         if (id != updateDto.Id)
         {
-            return BadRequest(ErrorResponseFactory.Create("El ID de la ruta no coincide con el ID del recurso."));
+            return BadRequest(
+                ErrorResponseFactory.Create("El ID de la ruta no coincide con el ID del recurso.")
+            );
         }
 
         var entity = await _repository.GetByIdAsync(id);
@@ -141,7 +149,28 @@ public class MembersController : BaseController<
 
             return Ok(readDto);
         }
-        catch (DbUpdateException ex) when (DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message))
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ErrorResponseFactory.Create(ex.Message));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ErrorResponseFactory.Create(ex.Message));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ErrorResponseFactory.Create(ex.Message));
+        }
+        catch (ApplicationException ex)
+        {
+            return StatusCode(
+                StatusCodes.Status502BadGateway,
+                ErrorResponseFactory.Create(ex.Message)
+            );
+        }
+        catch (DbUpdateException ex) when (
+            DbUpdateExceptionHelper.TryCreateConflictMessage(ex, out var message)
+        )
         {
             return Conflict(ErrorResponseFactory.Create(message));
         }

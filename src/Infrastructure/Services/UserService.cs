@@ -26,6 +26,7 @@ public class UserService : IUserService
     private readonly IAppUserRepository _appUserRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IImageService _imageService;
+    private readonly IAccountService _accountService;
 
     /// <summary>
     /// Constructor principal.
@@ -37,7 +38,8 @@ public class UserService : IUserService
         IOrganizationRepository organizationRepository,
         IAppUserRepository appUserRepository,
         IUnitOfWork unitOfWork,
-        IImageService imageService
+        IImageService imageService,
+        IAccountService accountService
     )
     {
         _userManager = userManager;
@@ -47,6 +49,7 @@ public class UserService : IUserService
         _appUserRepository = appUserRepository;
         _unitOfWork = unitOfWork;
         _imageService = imageService;
+        _accountService = accountService;
     }
 
     /// <summary>
@@ -70,7 +73,8 @@ public class UserService : IUserService
     }
 
     /// <summary>
-    /// Obtiene la organización a la que pertenece el usuario autenticado en el contexto HTTP actual.
+    /// Obtiene la organización a la que pertenece el usuario autenticado
+    /// en el contexto HTTP actual.
     /// </summary>
     public async Task<Organization> GetLoggedOrganizationAsync()
     {
@@ -240,6 +244,8 @@ public class UserService : IUserService
             );
         }
 
+        bool emailChanged;
+
         try
         {
             person.Name = profileUpdateDto.Name.Trim();
@@ -257,6 +263,8 @@ public class UserService : IUserService
 
             _imageService.ApplyProfileImage(person, profileUpdateDto.ProfileImageUrl);
 
+            emailChanged = await _accountService.SetEmailAsync(person);
+
             if (person is Employee employee)
             {
                 await _unitOfWork.EmployeeRepository.UpdateAsync(employee);
@@ -267,14 +275,19 @@ public class UserService : IUserService
             }
 
             await _unitOfWork.SaveChangesAsync();
-
-            return MapProfile(appUser, person);
         }
         catch
         {
             _unitOfWork.DiscardChanges();
             throw;
         }
+
+        if (emailChanged)
+        {
+            await _accountService.SendConfirmationAsync(appUser);
+        }
+
+        return MapProfile(appUser, person);
     }
 
     private static Person? GetAssociatedPerson(AppUser appUser)
@@ -315,6 +328,7 @@ public class UserService : IUserService
         {
             Name = person?.Name,
             Email = person?.Email ?? appUser.Email ?? string.Empty,
+            EmailConfirmed = appUser.EmailConfirmed,
             Phone = person?.Phone,
             Dni = person?.Dni,
             BirthDate = person?.BirthDate,
