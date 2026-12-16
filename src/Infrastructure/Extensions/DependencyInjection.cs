@@ -1,4 +1,3 @@
-using Application.Persistence;
 using Application.Repositories;
 using Application.Services;
 using Infrastructure.Persistence;
@@ -46,7 +45,7 @@ public static class DependencyInjection
 
 		services.AddScoped<IEmployeeRepository, EmployeeRepository>();
 		services.AddScoped<IAppUserRepository, AppUserRepository>();
-		services.AddScoped<IImagePersistence, ImagePersistence>();
+		services.AddScoped<IImageRepository, ImageRepository>();
 		services.AddScoped<IMemberRepository, MemberRepository>();
 		services.AddScoped<IMembershipPlanRepository, MembershipPlanRepository>();
 		services.AddScoped<IMemberStatusEventRepository, MemberStatusEventRepository>();

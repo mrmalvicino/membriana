@@ -1,19 +1,19 @@
-using Application.Persistence;
+using Application.Repositories;
 using Application.Services;
 using Domain.Entities;
 
 namespace Infrastructure.Services;
 
 /// <summary>
-/// Administra la persistencia de las imágenes vinculadas a entidades del dominio.
+/// Administra el ciclo de vida de las imágenes de perfil vinculadas a personas.
 /// </summary>
 public class ImageService : IImageService
 {
-	private readonly IImagePersistence _imagePersistence;
+	private readonly IImageRepository _imageRepository;
 
-	public ImageService(IImagePersistence imagePersistence)
+	public ImageService(IImageRepository imageRepository)
 	{
-		_imagePersistence = imagePersistence;
+		_imageRepository = imageRepository;
 	}
 
 	/// <inheritdoc />
@@ -37,7 +37,7 @@ public class ImageService : IImageService
 			};
 
 			person.ProfileImage = profileImage;
-			_imagePersistence.StageCreation(profileImage);
+			_imageRepository.Add(profileImage);
 			return;
 		}
 
@@ -56,6 +56,6 @@ public class ImageService : IImageService
 
 		person.ProfileImage = null;
 		person.ProfileImageId = null;
-		_imagePersistence.StageDeletion(profileImage);
+		_imageRepository.Delete(profileImage);
 	}
 }

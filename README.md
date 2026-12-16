@@ -54,7 +54,7 @@ The workflow owns the persistence boundary, including database integrity and con
 - Registration stages the organization, Identity user, role assignment, and employee together.
 - Member creation stages the member and its initial status event together; member updates include status events and image changes.
 - `DeferredUserStore` disables Identity's automatic saves, including user creation, role assignment, deletion, email confirmation, and password-hash upgrades. Every caller of a mutating `UserManager` operation must explicitly save through the unit of work.
-- `IImagePersistence` stages images in the same context. Its changes are explicitly saved by the owning workflow, independently of repository writes. Image relationships retain `DeleteBehavior.Restrict`.
+- `IImageRepository` stages image additions and deletions in the same context, while `ImageService` manages profile-image normalization and associations. The owning workflow explicitly saves these changes through the unit of work. Image relationships retain `DeleteBehavior.Restrict`.
 - Emails and business logs run only after persistence succeeds. An email failure cannot undo an already saved operation; retries can use the existing resend-confirmation endpoint.
 
 One EF Core save is already atomic. Explicit transactions are reserved for workflows requiring multiple saves:
