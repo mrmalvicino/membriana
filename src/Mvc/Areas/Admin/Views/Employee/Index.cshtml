@@ -2,59 +2,64 @@
 
 @{
   ViewData["Title"] = "Empleados";
+
+  ListFiltersViewModel filters = new()
+  {
+    Fields = [
+      new("reference-code", "Código de referencia"),
+      new("active", "Estado", "select")
+      {
+        Options = new Dictionary<string, string> { ["true"] = "Activo", ["false"] = "Inactivo" }
+      },
+      new("name", "Nombre"),
+      new("email", "Correo electrónico"),
+      new("dni", "DNI")
+    ]
+  };
 }
 
 <h1>Empleados</h1>
 <p>Gestioná los empleados de tu organización.</p>
 <a asp-action="Create" class="btn btn-primary mb-3">Crear nuevo</a>
-<table class="table">
-  <thead>
-    <tr>
-      <th>
-        @Html.DisplayNameFor(model => model.ReferenceCode)
-      </th>
-      <th>
-        @Html.DisplayNameFor(model => model.Active)
-      </th>
-      <th>
-        @Html.DisplayNameFor(model => model.Name)
-      </th>
-      <th>
-        @Html.DisplayNameFor(model => model.Email)
-      </th>
-      <th>
-        @Html.DisplayNameFor(model => model.Dni)
-      </th>
-      <th>
-        Acciones
-      </th>
-    </tr>
-  </thead>
-  <tbody>
-    @foreach (EmployeeViewModel item in Model)
-    {
+<partial name="_ListFilters" model="filters" />
+
+<div class="table-responsive">
+  <table id="filtered-list" class="table">
+    <thead>
       <tr>
-        <td>
-          @Html.DisplayFor(modelItem => item.ReferenceCode)
-        </td>
-        <td>
-          @Html.DisplayFor(modelItem => item.Active)
-        </td>
-        <td>
-          @Html.DisplayFor(modelItem => item.Name)
-        </td>
-        <td>
-          @Html.DisplayFor(modelItem => item.Email)
-        </td>
-        <td>
-          @Html.DisplayFor(modelItem => item.Dni)
-        </td>
-        <td>
-          <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
-          <a asp-action="Details" asp-route-id="@item.Id">Detalles</a> |
-          <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
-        </td>
+        <th>@Html.DisplayNameFor(model => model.ReferenceCode)</th>
+        <th>@Html.DisplayNameFor(model => model.Active)</th>
+        <th>@Html.DisplayNameFor(model => model.Name)</th>
+        <th>@Html.DisplayNameFor(model => model.Email)</th>
+        <th>@Html.DisplayNameFor(model => model.Dni)</th>
+        <th>Acciones</th>
       </tr>
-    }
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      @foreach (EmployeeViewModel item in Model)
+      {
+        <tr data-filter-row data-reference-code="@item.ReferenceCode"
+          data-active="@(item.Active ? "true" : "false")" data-name="@item.Name"
+          data-email="@item.Email" data-dni="@item.Dni">
+          <td>@Html.DisplayFor(modelItem => item.ReferenceCode)</td>
+          <td>@Html.DisplayFor(modelItem => item.Active)</td>
+          <td>@Html.DisplayFor(modelItem => item.Name)</td>
+          <td>@Html.DisplayFor(modelItem => item.Email)</td>
+          <td>@Html.DisplayFor(modelItem => item.Dni)</td>
+          <td>
+            <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
+            <a asp-action="Details" asp-route-id="@item.Id">Detalles</a> |
+            <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+          </td>
+        </tr>
+      }
+      <tr data-filter-empty hidden>
+        <td colspan="6">No se encontraron registros que coincidan con los filtros.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+@section Scripts {
+  <script src="~/js/list-filters.js" asp-append-version="true"></script>
+}

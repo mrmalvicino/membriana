@@ -2,6 +2,20 @@
 
 @{
   ViewData["Title"] = "Usuarios";
+
+  ListFiltersViewModel filters = new()
+  {
+    Fields = [
+      new("reference-code", "Código de referencia"),
+      new("person-name", "Nombre de la persona vinculada"),
+      new("person-type", "Tipo de persona vinculada", "select"),
+      new("role", "Rol", "select"),
+      new("email-confirmed", "Correo confirmado", "select")
+      {
+        Options = new Dictionary<string, string> { ["true"] = "Sí", ["false"] = "No" }
+      }
+    ]
+  };
 }
 
 <h1>Usuarios</h1>
@@ -22,30 +36,43 @@
   <a asp-action="CreateUserForEmployee" class="btn btn-primary">Crear usuario para empleado</a>
 </div>
 
-<table class="table">
-  <thead>
-    <tr>
-      <th>@Html.DisplayNameFor(model => model.ReferenceCode)</th>
-      <th>@Html.DisplayNameFor(model => model.LinkedPersonName)</th>
-      <th>@Html.DisplayNameFor(model => model.LinkedPersonType)</th>
-      <th>@Html.DisplayNameFor(model => model.Role)</th>
-      <th>@Html.DisplayNameFor(model => model.EmailConfirmed)</th>
-      <th>Acciones</th>
-    </tr>
-  </thead>
-  <tbody>
-    @foreach (UserViewModel item in Model)
-    {
+<partial name="_ListFilters" model="filters" />
+
+<div class="table-responsive">
+  <table id="filtered-list" class="table">
+    <thead>
       <tr>
-        <td>@Html.DisplayFor(modelItem => item.ReferenceCode)</td>
-        <td>@(item.LinkedPersonName ?? "-")</td>
-        <td>@(item.LinkedPersonType ?? "-")</td>
-        <td>@Html.DisplayFor(modelItem => item.Role)</td>
-        <td>@Html.DisplayFor(modelItem => item.EmailConfirmed)</td>
-        <td>
-          <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
-        </td>
+        <th>@Html.DisplayNameFor(model => model.ReferenceCode)</th>
+        <th>@Html.DisplayNameFor(model => model.LinkedPersonName)</th>
+        <th>@Html.DisplayNameFor(model => model.LinkedPersonType)</th>
+        <th>@Html.DisplayNameFor(model => model.Role)</th>
+        <th>@Html.DisplayNameFor(model => model.EmailConfirmed)</th>
+        <th>Acciones</th>
       </tr>
-    }
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      @foreach (UserViewModel item in Model)
+      {
+        <tr data-filter-row data-reference-code="@item.ReferenceCode"
+          data-person-name="@item.LinkedPersonName" data-person-type="@item.LinkedPersonType"
+          data-role="@item.Role" data-email-confirmed="@(item.EmailConfirmed ? "true" : "false")">
+          <td>@Html.DisplayFor(modelItem => item.ReferenceCode)</td>
+          <td>@(item.LinkedPersonName ?? "-")</td>
+          <td>@(item.LinkedPersonType ?? "-")</td>
+          <td>@Html.DisplayFor(modelItem => item.Role)</td>
+          <td>@Html.DisplayFor(modelItem => item.EmailConfirmed)</td>
+          <td>
+            <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+          </td>
+        </tr>
+      }
+      <tr data-filter-empty hidden>
+        <td colspan="6">No se encontraron registros que coincidan con los filtros.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+@section Scripts {
+  <script src="~/js/list-filters.js" asp-append-version="true"></script>
+}

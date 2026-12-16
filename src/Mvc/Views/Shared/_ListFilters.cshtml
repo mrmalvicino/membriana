@@ -1,0 +1,39 @@
+@model ListFiltersViewModel
+
+<form class="mb-3" data-list-filters aria-controls="@Model.TableId" hidden>
+  <fieldset>
+    <legend class="h5">Filtros de búsqueda</legend>
+    <div class="row g-3 align-items-end">
+      @foreach (ListFilterFieldViewModel field in Model.Fields)
+      {
+        string fieldId = $"{Model.TableId}-{field.Key}-{field.Comparison}";
+
+        <div class="col-12 col-sm-6 col-lg-3">
+          <label for="@fieldId" class="form-label">@field.Label</label>
+          @if (field.Type == "select")
+          {
+            <select id="@fieldId" class="form-select" data-filter-key="@field.Key"
+              data-filter-comparison="exact">
+              <option value="">Todos</option>
+              @foreach (KeyValuePair<string, string> option in field.Options)
+              {
+                <option value="@option.Key">@option.Value</option>
+              }
+            </select>
+          }
+          else
+          {
+            <input id="@fieldId" type="@field.Type" class="form-control"
+              data-filter-key="@field.Key" data-filter-comparison="@field.Comparison"
+              step="@(field.Type == "number" ? "any" : null)">
+          }
+        </div>
+      }
+      <div class="col-12">
+        <button type="reset" class="btn btn-outline-secondary">Limpiar filtros</button>
+      </div>
+    </div>
+  </fieldset>
+  <p class="mt-3 mb-0" role="status" aria-live="polite" aria-atomic="true"
+    data-filter-status></p>
+</form>

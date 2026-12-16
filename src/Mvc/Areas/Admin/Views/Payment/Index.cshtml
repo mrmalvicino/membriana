@@ -1,53 +1,62 @@
 @model IEnumerable<PaymentViewModel>
+@using System.Globalization
 
 @{
   ViewData["Title"] = "Pagos";
+
+  ListFiltersViewModel filters = new()
+  {
+    Fields = [
+      new("reference-code", "Código de referencia"),
+      new("date", "Fecha desde", "date", "min"),
+      new("date", "Fecha hasta", "date", "max"),
+      new("amount", "Importe desde", "number", "min"),
+      new("amount", "Importe hasta", "number", "max"),
+      new("member", "Socio")
+    ]
+  };
 }
 
 <h1>Pagos</h1>
 <p>Gestioná los pagos de tu organización.</p>
 <a asp-action="Create" class="btn btn-primary mb-3">Registrar pago</a>
-<table class="table">
-  <thead>
-    <tr>
-      <th>
-        @Html.DisplayNameFor(model => model.ReferenceCode)
-      </th>
-      <th>
-        @Html.DisplayNameFor(model => model.DateTime)
-      </th>
-      <th>
-        @Html.DisplayNameFor(model => model.Amount)
-      </th>
-        <th>
-          @Html.DisplayNameFor(model => model.Member)
-        </th>
-      <th>
-        Acciones
-      </th>
-    </tr>
-  </thead>
-  <tbody>
-    @foreach (PaymentViewModel item in Model)
-    {
+<partial name="_ListFilters" model="filters" />
+
+<div class="table-responsive">
+  <table id="filtered-list" class="table">
+    <thead>
       <tr>
-        <td>
-          @Html.DisplayFor(modelItem => item.ReferenceCode)
-        </td>
-        <td>
-          @Html.DisplayFor(modelItem => item.DateTime)
-        </td>
-        <td>
-          @Html.DisplayFor(modelItem => item.Amount)
-        </td>
-        <td>
-          @Html.DisplayFor(modelItem => item.Member.Name)
-        </td>
-        <td>
-          <a asp-action="Details" asp-route-id="@item.Id">Detalles</a> |
-          <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
-        </td>
+        <th>@Html.DisplayNameFor(model => model.ReferenceCode)</th>
+        <th>@Html.DisplayNameFor(model => model.DateTime)</th>
+        <th>@Html.DisplayNameFor(model => model.Amount)</th>
+        <th>@Html.DisplayNameFor(model => model.Member)</th>
+        <th>Acciones</th>
       </tr>
-    }
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      @foreach (PaymentViewModel item in Model)
+      {
+        <tr data-filter-row data-reference-code="@item.ReferenceCode"
+          data-date="@item.DateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)"
+          data-amount="@item.Amount.ToString(CultureInfo.InvariantCulture)"
+          data-member="@item.Member?.Name">
+          <td>@Html.DisplayFor(modelItem => item.ReferenceCode)</td>
+          <td>@Html.DisplayFor(modelItem => item.DateTime)</td>
+          <td>@Html.DisplayFor(modelItem => item.Amount)</td>
+          <td>@Html.DisplayFor(modelItem => item.Member.Name)</td>
+          <td>
+            <a asp-action="Details" asp-route-id="@item.Id">Detalles</a> |
+            <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+          </td>
+        </tr>
+      }
+      <tr data-filter-empty hidden>
+        <td colspan="5">No se encontraron registros que coincidan con los filtros.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+@section Scripts {
+  <script src="~/js/list-filters.js" asp-append-version="true"></script>
+}

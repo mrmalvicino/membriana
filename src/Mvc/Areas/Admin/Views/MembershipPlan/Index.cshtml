@@ -1,42 +1,54 @@
 @model IEnumerable<MembershipPlanViewModel>
+@using System.Globalization
 
 @{
   ViewData["Title"] = "Membresías";
+
+  ListFiltersViewModel filters = new()
+  {
+    Fields = [
+      new("name", "Nombre"),
+      new("amount", "Importe desde", "number", "min"),
+      new("amount", "Importe hasta", "number", "max")
+    ]
+  };
 }
 
 <h1>Planes de membresía</h1>
 <p>Creá distintos planes de pago para los socios.</p>
 <a asp-action="Create" class="btn btn-primary mb-3">Crear nuevo</a>
-<table class="table">
-  <thead>
-    <tr>
-      <th>
-        @Html.DisplayNameFor(model => model.Name)
-      </th>
-      <th>
-        @Html.DisplayNameFor(model => model.Amount)
-      </th>
-      <th>
-        Acciones
-      </th>
-    </tr>
-  </thead>
-  <tbody>
-    @foreach (MembershipPlanViewModel item in Model)
-    {
+<partial name="_ListFilters" model="filters" />
+
+<div class="table-responsive">
+  <table id="filtered-list" class="table">
+    <thead>
       <tr>
-        <td>
-          @Html.DisplayFor(modelItem => item.Name)
-        </td>
-        <td>
-          @Html.DisplayFor(modelItem => item.Amount)
-        </td>
-        <td>
-          <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
-          <a asp-action="Details" asp-route-id="@item.Id">Detalles</a> |
-          <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
-        </td>
+        <th>@Html.DisplayNameFor(model => model.Name)</th>
+        <th>@Html.DisplayNameFor(model => model.Amount)</th>
+        <th>Acciones</th>
       </tr>
-    }
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      @foreach (MembershipPlanViewModel item in Model)
+      {
+        <tr data-filter-row data-name="@item.Name"
+          data-amount="@item.Amount.ToString(CultureInfo.InvariantCulture)">
+          <td>@Html.DisplayFor(modelItem => item.Name)</td>
+          <td>@Html.DisplayFor(modelItem => item.Amount)</td>
+          <td>
+            <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
+            <a asp-action="Details" asp-route-id="@item.Id">Detalles</a> |
+            <a asp-action="Delete" asp-route-id="@item.Id">Eliminar</a>
+          </td>
+        </tr>
+      }
+      <tr data-filter-empty hidden>
+        <td colspan="3">No se encontraron registros que coincidan con los filtros.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+@section Scripts {
+  <script src="~/js/list-filters.js" asp-append-version="true"></script>
+}
