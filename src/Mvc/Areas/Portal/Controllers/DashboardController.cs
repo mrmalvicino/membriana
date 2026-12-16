@@ -37,7 +37,7 @@ public class DashboardController : Controller
 	{
 		LoggedUserContextDto loggedUserContext = await _userClient.GetLoggedUserContextAsync();
 		MemberViewModel? loggedMember = await _memberClient.GetForLoggedUserAsync();
-		List<PaymentViewModel> payments = await _paymentClient.GetAllForLoggedUser();
+		List<PaymentViewModel> payments = await _paymentClient.GetAllForLoggedUserAsync();
 
 		PaymentViewModel? lastPayment = payments
 			.OrderByDescending(payment => payment.DateTime)

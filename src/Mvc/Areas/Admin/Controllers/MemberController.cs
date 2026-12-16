@@ -59,7 +59,7 @@ public class MemberController : MvcControllerBase
 	public async Task<IActionResult> Create()
 	{
 		int userOrgId = await _userClient.GetOrganizationIdAsync();
-		await SetViewBagMembershipPlans(userOrgId);
+		await SetViewBagMembershipPlansAsync(userOrgId);
 		return View();
 	}
 
@@ -81,7 +81,7 @@ public class MemberController : MvcControllerBase
 		}
 
 		int userOrgId = await _userClient.GetOrganizationIdAsync();
-		await SetViewBagMembershipPlans(userOrgId);
+		await SetViewBagMembershipPlansAsync(userOrgId);
 
 		return View(member);
 	}
@@ -101,7 +101,7 @@ public class MemberController : MvcControllerBase
 			return NotFound();
 		}
 
-		await SetViewBagMembershipPlans(member.OrganizationId, member.MembershipPlan?.Id);
+		await SetViewBagMembershipPlansAsync(member.OrganizationId, member.MembershipPlan?.Id);
 
 		return View(member);
 	}
@@ -128,7 +128,7 @@ public class MemberController : MvcControllerBase
 			}
 		}
 
-		await SetViewBagMembershipPlans(member.OrganizationId, member.MembershipPlan?.Id);
+		await SetViewBagMembershipPlansAsync(member.OrganizationId, member.MembershipPlan?.Id);
 
 		return View(member);
 	}
@@ -173,7 +173,9 @@ public class MemberController : MvcControllerBase
 		}
 	}
 
-	private async Task SetViewBagMembershipPlans(int organizationId, int? selectedPlanId = null)
+	private async Task SetViewBagMembershipPlansAsync(
+		int organizationId,
+		int? selectedPlanId = null)
 	{
 		List<MembershipPlanViewModel> membershipPlans = await _membershipPlanClient.GetAllAsync(
 			organizationId);

@@ -57,7 +57,7 @@ public class PaymentController : MvcControllerBase
 	public async Task<IActionResult> Create()
 	{
 		int organizationId = await _userClient.GetOrganizationIdAsync();
-		await SetViewBagMembers(organizationId);
+		await SetViewBagMembersAsync(organizationId);
 		return View();
 	}
 
@@ -79,7 +79,7 @@ public class PaymentController : MvcControllerBase
 		}
 
 		int organizationId = await _userClient.GetOrganizationIdAsync();
-		await SetViewBagMembers(organizationId);
+		await SetViewBagMembersAsync(organizationId);
 		return View(payment);
 	}
 
@@ -98,7 +98,7 @@ public class PaymentController : MvcControllerBase
 			return NotFound();
 		}
 
-		await SetViewBagMembers(payment.OrganizationId, payment.MemberId);
+		await SetViewBagMembersAsync(payment.OrganizationId, payment.MemberId);
 
 		return View(payment);
 	}
@@ -125,7 +125,7 @@ public class PaymentController : MvcControllerBase
 			}
 		}
 
-		await SetViewBagMembers(payment.OrganizationId, payment.MemberId);
+		await SetViewBagMembersAsync(payment.OrganizationId, payment.MemberId);
 		return View(payment);
 	}
 
@@ -169,7 +169,7 @@ public class PaymentController : MvcControllerBase
 		}
 	}
 
-	private async Task SetViewBagMembers(int organizationId, int? selectedMemberId = null)
+	private async Task SetViewBagMembersAsync(int organizationId, int? selectedMemberId = null)
 	{
 		List<MemberViewModel> members = await _memberClient.GetAllAsync(organizationId);
 		ViewBag.Members = new SelectList(members, "Id", "Name", selectedMemberId);

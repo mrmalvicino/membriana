@@ -140,7 +140,7 @@ public class AccountService : IAccountService
 			return false;
 		}
 
-		AppUser? user = await _identityService.FindById(userId);
+		AppUser? user = await _identityService.FindByIdAsync(userId);
 
 		if (user == null || user.OrganizationId != organizationId)
 		{
@@ -152,14 +152,14 @@ public class AccountService : IAccountService
 			return false;
 		}
 
-		AppUser? existingUser = await _identityService.FindByEmail(email);
+		AppUser? existingUser = await _identityService.FindByEmailAsync(email);
 
 		if (existingUser != null && existingUser.Id != user.Id)
 		{
 			throw new InvalidOperationException("El email ya pertenece a otra cuenta.");
 		}
 
-		IdentityResult emailResult = await _identityService.SetEmail(user, email);
+		IdentityResult emailResult = await _identityService.SetEmailAsync(user, email);
 
 		if (!emailResult.Succeeded)
 		{
@@ -168,7 +168,7 @@ public class AccountService : IAccountService
 			);
 		}
 
-		IdentityResult userNameResult = await _identityService.SetUserName(user, email);
+		IdentityResult userNameResult = await _identityService.SetUserNameAsync(user, email);
 
 		if (!userNameResult.Succeeded)
 		{
@@ -193,7 +193,7 @@ public class AccountService : IAccountService
 			);
 		}
 
-		string token = await _identityService.GenerateEmailConfirmationToken(user);
+		string token = await _identityService.GenerateEmailConfirmationTokenAsync(user);
 
 		string encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 

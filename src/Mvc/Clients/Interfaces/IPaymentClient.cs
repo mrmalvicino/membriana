@@ -6,7 +6,7 @@ public interface IPaymentClient
 {
 	Task<List<PaymentViewModel>> GetAllAsync(int organizationId);
 	Task<List<PaymentViewModel>> GetAllByMemberIdAsync(int memberId);
-	Task<List<PaymentViewModel>> GetAllForLoggedUser();
+	Task<List<PaymentViewModel>> GetAllForLoggedUserAsync();
 	Task<PaymentViewModel?> GetByIdForLoggedUserAsync(int id);
 	Task<PaymentViewModel?> GetByIdAsync(int id);
 	Task<PaymentViewModel?> CreateAsync(PaymentViewModel payment);

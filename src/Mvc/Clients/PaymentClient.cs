@@ -51,7 +51,7 @@ public class PaymentClient : IPaymentClient
 		return _mapper.Map<List<PaymentViewModel>>(readDtos);
 	}
 
-	public async Task<List<PaymentViewModel>> GetAllForLoggedUser()
+	public async Task<List<PaymentViewModel>> GetAllForLoggedUserAsync()
 	{
 		string url = $"{_apiBaseUrl}api/members/me/payments";
 		HttpResponseMessage response = await _httpClient.GetAsync(url);

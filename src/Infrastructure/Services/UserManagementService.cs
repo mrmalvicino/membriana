@@ -173,7 +173,7 @@ public class UserManagementService : IUserManagementService
 				user.Member.UserId = null;
 			}
 
-			IdentityResult result = await _unitOfWork.IdentityService.DeleteUser(user);
+			IdentityResult result = await _unitOfWork.IdentityService.DeleteUserAsync(user);
 
 			if (!result.Succeeded)
 			{
@@ -193,7 +193,7 @@ public class UserManagementService : IUserManagementService
 
 	private async Task<UserReadDto> MapToReadDtoAsync(AppUser user)
 	{
-		IList<string> roles = await _unitOfWork.IdentityService.GetRoles(user);
+		IList<string> roles = await _unitOfWork.IdentityService.GetRolesAsync(user);
 
 		return new UserReadDto
 		{
@@ -216,7 +216,7 @@ public class UserManagementService : IUserManagementService
 		string successMessage
 	)
 	{
-		if (await _unitOfWork.IdentityService.FindByEmail(email) != null)
+		if (await _unitOfWork.IdentityService.FindByEmailAsync(email) != null)
 		{
 			throw new InvalidOperationException("Mail de usuario en uso.");
 		}
@@ -235,7 +235,7 @@ public class UserManagementService : IUserManagementService
 
 		try
 		{
-			IdentityResult result = await _unitOfWork.IdentityService.CreateUser(
+			IdentityResult result = await _unitOfWork.IdentityService.CreateUserAsync(
 				user, temporaryPassword);
 
 			if (!result.Succeeded)
@@ -245,7 +245,8 @@ public class UserManagementService : IUserManagementService
 				);
 			}
 
-			IdentityResult roleResult = await _unitOfWork.IdentityService.AddToRole(user, role);
+			IdentityResult roleResult = await _unitOfWork.IdentityService.AddToRoleAsync(
+				user, role);
 
 			if (!roleResult.Succeeded)
 			{

@@ -75,6 +75,7 @@ internal static class CodeStyle
 			if (extension == ".cs")
 			{
 				errors += CheckStatementSpacing(path, text);
+				errors += CheckMethodNaming(path, text);
 			}
 		}
 
@@ -121,6 +122,84 @@ internal static class CodeStyle
 		}
 
 		return errors;
+	}
+
+	/// <summary>
+	/// Valida el sufijo Async según el retorno y la responsabilidad del método.
+	/// </summary>
+	private static int CheckMethodNaming(string path, string text)
+	{
+		SyntaxNode root = CSharpSyntaxTree.ParseText(text).GetRoot();
+		int errors = 0;
+
+		foreach (MethodDeclarationSyntax method in root.DescendantNodes()
+			.OfType<MethodDeclarationSyntax>())
+		{
+			bool isAction = IsControllerAction(method);
+
+			if (method.ExplicitInterfaceSpecifier != null ||
+				(!isAction && method.Modifiers.Any(SyntaxKind.OverrideKeyword)))
+			{
+				continue;
+			}
+
+			TypeSyntax returnType = method.ReturnType;
+
+			if (returnType is QualifiedNameSyntax qualifiedName)
+			{
+				returnType = qualifiedName.Right;
+			}
+
+			if (returnType is AliasQualifiedNameSyntax aliasQualifiedName)
+			{
+				returnType = aliasQualifiedName.Name;
+			}
+
+			bool isAsync = method.Modifiers.Any(SyntaxKind.AsyncKeyword) ||
+				returnType is SimpleNameSyntax
+				{
+					Identifier.ValueText: "Task" or "ValueTask" or "IAsyncEnumerable"
+				};
+
+			bool needsSuffix = isAsync && !isAction;
+
+			bool hasSuffix = method.Identifier.ValueText.EndsWith(
+				"Async", StringComparison.Ordinal);
+
+			if (needsSuffix != hasSuffix)
+			{
+				int line = method.Identifier.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+
+				string rule = needsSuffix ?
+					"requiere el sufijo Async" : "debe omitir el sufijo Async";
+
+				Console.WriteLine($"{path}:{line}: {method.Identifier.ValueText} {rule}");
+				errors++;
+			}
+		}
+
+		return errors;
+	}
+
+	/// <summary>
+	/// Distingue las acciones públicas de los auxiliares de un controlador.
+	/// </summary>
+	private static bool IsControllerAction(MethodDeclarationSyntax method)
+	{
+		if (method.Parent is not ClassDeclarationSyntax controller ||
+			!controller.Identifier.ValueText.EndsWith("Controller", StringComparison.Ordinal))
+		{
+			return false;
+		}
+
+		if (!method.Modifiers.Any(SyntaxKind.PublicKeyword) ||
+			method.Modifiers.Any(SyntaxKind.StaticKeyword))
+		{
+			return false;
+		}
+
+		return !method.AttributeLists.SelectMany(list => list.Attributes).Any(attribute =>
+			attribute.Name.ToString().Split('.').Last() is "NonAction" or "NonActionAttribute");
 	}
 
 	/// <summary>

@@ -21,7 +21,7 @@ public class PaymentController : MvcControllerBase
 	[HttpGet]
 	public async Task<IActionResult> Index()
 	{
-		List<PaymentViewModel> payments = await _paymentClient.GetAllForLoggedUser();
+		List<PaymentViewModel> payments = await _paymentClient.GetAllForLoggedUserAsync();
 		return View(payments);
 	}
 

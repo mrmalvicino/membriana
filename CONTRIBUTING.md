@@ -19,8 +19,9 @@ npm run check
 ```
 
 `npm run check` verifica el formato C#, los tipos explícitos, las llaves, la nomenclatura
-configurada, la separación de sentencias, las 100 columnas, los proveedores web y los
-finales de línea de los archivos propios. Es una comprobación de solo lectura.
+configurada (incluido el sufijo `Async`), la separación de sentencias, las 100 columnas,
+los proveedores web y los finales de línea de los archivos propios. Es una comprobación
+de solo lectura.
 Los comandos individuales son `check:csharp`, `check:style` y `check:files`.
 La misma validación se configura en `.github/workflows/code-style.yml`.
 La primera ejecución del comprobador C# restaura su dependencia Roslyn desde NuGet.
@@ -63,6 +64,32 @@ No interpreta Razor como HTML ni formatea XML con un proveedor de HTML.
   de constructores de inyección, propiedades automáticas y DTO triviales.
 - No cambiar textos visibles, rutas, esquemas de datos, nombres de serialización ni reglas de
   negocio como parte de una corrección de estilo.
+
+### Métodos asincrónicos (MEM-40)
+
+- Usar el sufijo `Async` en métodos que devuelven `Task`, `Task<T>`, `ValueTask`,
+  `ValueTask<T>` o `IAsyncEnumerable<T>`, aunque deleguen la operación sin el modificador
+  `async`. Aplicarlo por igual a interfaces, implementaciones, métodos base y derivados.
+- Esta regla incluye repositorios, unidad de trabajo, servicios, clientes HTTP, helpers
+  y métodos auxiliares privados o marcados con `[NonAction]` en controladores.
+- Omitir `Async` en las acciones públicas de los controladores API y MVC, tanto sincrónicas
+  como asincrónicas. Conservar sus nombres de acción, rutas, verbos HTTP, vistas,
+  redirecciones, formularios y referencias textuales; renombrar un cliente no renombra
+  el endpoint que consume.
+- Los métodos sincrónicos no llevan `Async`. No convertir una operación a asincrónica
+  solamente para adecuar su nombre.
+- Respetar nombres impuestos por frameworks o dependencias externas: por ejemplo,
+  `SendAsync`, `OnActionExecutionAsync`, `InvokeAsync` y los overrides de Identity/EF.
+  Una implementación propia de `IIdentityService` no está obligada a conservar los
+  nombres anteriores de ese wrapper; sus operaciones asincrónicas sí llevan `Async`.
+- En JavaScript, mantener la convención idiomática del lenguaje y los contratos del DOM
+  y de las bibliotecas. El sufijo de los métodos C# no se aplica a callbacks ni eventos.
+
+`check:style` inspecciona las declaraciones C# mediante Roslyn y comprueba los tipos de
+retorno anteriores, incluso sin `async`, y las acciones de clases terminadas en `Controller`.
+Los overrides no destinados a acciones y las implementaciones explícitas de interfaces
+quedan exentos del renombramiento automático; revisar manualmente el contrato heredado.
+Los aliases de tipos y otros awaitables personalizados requieren revisión manual.
 
 ## Perfiles de los editores
 

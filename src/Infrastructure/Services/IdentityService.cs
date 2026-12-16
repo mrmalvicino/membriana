@@ -24,7 +24,7 @@ public class IdentityService : IIdentityService
 	/// <summary>
 	/// Obtiene un usuario a partir de su ID.
 	/// </summary>
-	public async Task<AppUser?> FindById(string id)
+	public async Task<AppUser?> FindByIdAsync(string id)
 	{
 		return await _userManager.FindByIdAsync(id);
 	}
@@ -32,7 +32,7 @@ public class IdentityService : IIdentityService
 	/// <summary>
 	/// Obtiene un usuario a partir de su correo electrónico.
 	/// </summary>
-	public async Task<AppUser?> FindByEmail(string email)
+	public async Task<AppUser?> FindByEmailAsync(string email)
 	{
 		return await _userManager.FindByEmailAsync(email);
 	}
@@ -40,7 +40,7 @@ public class IdentityService : IIdentityService
 	/// <summary>
 	/// Valida si la contraseña proporcionada es correcta para un usuario dado.
 	/// </summary>
-	public async Task<bool> PasswordIsValid(AppUser user, string password)
+	public async Task<bool> PasswordIsValidAsync(AppUser user, string password)
 	{
 		return await _userManager.CheckPasswordAsync(user, password);
 	}
@@ -48,7 +48,7 @@ public class IdentityService : IIdentityService
 	/// <summary>
 	/// Crea un nuevo usuario con una contraseña específica.
 	/// </summary>
-	public async Task<IdentityResult> CreateUser(AppUser user, string password)
+	public async Task<IdentityResult> CreateUserAsync(AppUser user, string password)
 	{
 		return await _userManager.CreateAsync(user, password);
 	}
@@ -56,7 +56,7 @@ public class IdentityService : IIdentityService
 	/// <summary>
 	/// Actualiza el email, deja pendiente su confirmación e invalida los enlaces anteriores.
 	/// </summary>
-	public async Task<IdentityResult> SetEmail(AppUser user, string email)
+	public async Task<IdentityResult> SetEmailAsync(AppUser user, string email)
 	{
 		return await _userManager.SetEmailAsync(user, email);
 	}
@@ -64,7 +64,7 @@ public class IdentityService : IIdentityService
 	/// <summary>
 	/// Actualiza el nombre de usuario mediante las validaciones y normalización de Identity.
 	/// </summary>
-	public async Task<IdentityResult> SetUserName(AppUser user, string userName)
+	public async Task<IdentityResult> SetUserNameAsync(AppUser user, string userName)
 	{
 		return await _userManager.SetUserNameAsync(user, userName);
 	}
@@ -72,7 +72,7 @@ public class IdentityService : IIdentityService
 	/// <summary>
 	/// Le asigna un rol a un usuario.
 	/// </summary>
-	public async Task<IdentityResult> AddToRole(AppUser user, AppRole role)
+	public async Task<IdentityResult> AddToRoleAsync(AppUser user, AppRole role)
 	{
 		return await _userManager.AddToRoleAsync(user, role.ToString());
 	}
@@ -80,7 +80,7 @@ public class IdentityService : IIdentityService
 	/// <summary>
 	/// Obtiene los roles de un usuario.
 	/// </summary>
-	public async Task<IList<string>> GetRoles(AppUser user)
+	public async Task<IList<string>> GetRolesAsync(AppUser user)
 	{
 		return await _userManager.GetRolesAsync(user);
 	}
@@ -88,7 +88,7 @@ public class IdentityService : IIdentityService
 	/// <summary>
 	/// Elimina un usuario existente.
 	/// </summary>
-	public async Task<IdentityResult> DeleteUser(AppUser user)
+	public async Task<IdentityResult> DeleteUserAsync(AppUser user)
 	{
 		return await _userManager.DeleteAsync(user);
 	}
@@ -96,7 +96,7 @@ public class IdentityService : IIdentityService
 	/// <summary>
 	/// Genera un token que puede ser enviado por email para verificar su dirección.
 	/// </summary>
-	public async Task<string> GenerateEmailConfirmationToken(AppUser user)
+	public async Task<string> GenerateEmailConfirmationTokenAsync(AppUser user)
 	{
 		return await _userManager.GenerateEmailConfirmationTokenAsync(user);
 	}
@@ -104,7 +104,7 @@ public class IdentityService : IIdentityService
 	/// <summary>
 	/// Valida el token y asigna EmailConfirmed = true.
 	/// </summary>
-	public async Task<IdentityResult> ConfirmEmail(AppUser user, string token)
+	public async Task<IdentityResult> ConfirmEmailAsync(AppUser user, string token)
 	{
 		return await _userManager.ConfirmEmailAsync(user, token);
 	}

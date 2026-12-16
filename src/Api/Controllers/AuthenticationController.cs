@@ -37,14 +37,14 @@ public class AuthenticationController : ControllerBase
 	[HttpPost("login")]
 	public async Task<IActionResult> Login([FromBody] LoginRequestDto dto)
 	{
-		AppUser? user = await _unitOfWork.IdentityService.FindByEmail(dto.Email);
+		AppUser? user = await _unitOfWork.IdentityService.FindByEmailAsync(dto.Email);
 
 		if (user == null)
 		{
 			return Unauthorized(ErrorResponseFactory.Create("Credenciales inválidas."));
 		}
 
-		if (!await _unitOfWork.IdentityService.PasswordIsValid(user, dto.Password))
+		if (!await _unitOfWork.IdentityService.PasswordIsValidAsync(user, dto.Password))
 		{
 			return Unauthorized(ErrorResponseFactory.Create("Credenciales inválidas."));
 		}
@@ -72,7 +72,7 @@ public class AuthenticationController : ControllerBase
 	[HttpPost("register")]
 	public async Task<IActionResult> Register([FromBody] RegisterRequestDto dto)
 	{
-		if (await _unitOfWork.IdentityService.FindByEmail(dto.UserEmail) != null)
+		if (await _unitOfWork.IdentityService.FindByEmailAsync(dto.UserEmail) != null)
 		{
 			return Conflict(ErrorResponseFactory.Create("Mail de usuario en uso."));
 		}
@@ -98,7 +98,7 @@ public class AuthenticationController : ControllerBase
 				Organization = organization,
 			};
 
-			IdentityResult result = await _unitOfWork.IdentityService.CreateUser(
+			IdentityResult result = await _unitOfWork.IdentityService.CreateUserAsync(
 				user, dto.Password);
 
 			if (!result.Succeeded)
@@ -108,7 +108,7 @@ public class AuthenticationController : ControllerBase
 				return BadRequest(ErrorResponseFactory.Create(errors));
 			}
 
-			IdentityResult roleResult = await _unitOfWork.IdentityService.AddToRole(
+			IdentityResult roleResult = await _unitOfWork.IdentityService.AddToRoleAsync(
 				user, Contracts.Enums.AppRole.Admin);
 
 			if (!roleResult.Succeeded)
@@ -174,7 +174,7 @@ public class AuthenticationController : ControllerBase
 			return BadRequest(ErrorResponseFactory.Create("Email inválido."));
 		}
 
-		AppUser? user = await _unitOfWork.IdentityService.FindByEmail(dto.Email);
+		AppUser? user = await _unitOfWork.IdentityService.FindByEmailAsync(dto.Email);
 
 		if (user == null)
 		{
@@ -214,7 +214,7 @@ public class AuthenticationController : ControllerBase
 			return BadRequest(ErrorResponseFactory.Create("Parámetros inválidos."));
 		}
 
-		AppUser? user = await _unitOfWork.IdentityService.FindById(dto.UserId);
+		AppUser? user = await _unitOfWork.IdentityService.FindByIdAsync(dto.UserId);
 
 		if (user == null)
 		{
@@ -243,7 +243,8 @@ public class AuthenticationController : ControllerBase
 			return BadRequest(ErrorResponseFactory.Create("Token inválido."));
 		}
 
-		IdentityResult result = await _unitOfWork.IdentityService.ConfirmEmail(user, decodedToken);
+		IdentityResult result = await _unitOfWork.IdentityService.ConfirmEmailAsync(
+			user, decodedToken);
 
 		if (!result.Succeeded)
 		{
